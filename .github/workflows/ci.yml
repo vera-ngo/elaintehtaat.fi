@@ -45,9 +45,7 @@ jobs:
         if: success() || failure()
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
 
-      # composer.json turns off advisory blocking so Dependabot can update
-      # contrib while core has an advisory; report advisories here instead.
-      # Abandoned packages only warn: one has no replacement.
+      # Replaces Composer's advisory blocking, which composer.json turns off.
       - name: Run composer audit
         if: success() || failure()
         run: composer audit --locked --abandoned=report
