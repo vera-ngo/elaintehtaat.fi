@@ -22,7 +22,6 @@ dependencies:
     - node
     - system
     - taxonomy
-    - workspaces
 _core:
   default_config_hash: og55Zu0F-q-X8zG0Ohrls49zws6IrmmosZS-30Es8vw
 id: content_editor
@@ -96,10 +95,8 @@ permissions:
   - 'view all media revisions'
   - 'view all revisions'
   - 'view any image media revisions'
-  - 'view any workspace'
   - 'view own unpublished content'
   - 'view own unpublished media'
-  - 'view own workspace'
   - 'view project revisions'
   - 'view term revisions in licence'
   - 'view term revisions in species'
