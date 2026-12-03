@@ -14,7 +14,7 @@ entity_type: node
 bundle: album
 label: Description
 description: ''
-required: true
+required: false
 translatable: true
 default_value: {  }
 default_value_callback: ''
