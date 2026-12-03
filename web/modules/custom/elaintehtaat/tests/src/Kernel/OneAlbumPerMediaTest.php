@@ -158,6 +158,13 @@ class OneAlbumPerMediaTest extends KernelTestBase {
       [$own->id(), $free->id()],
       $this->libraryMediaIds(['entity_id' => $album->id()]),
     );
+    // Media the widget already holds is hidden, even before the album is
+    // saved; saved media removed in the form is offered again.
+    $this->assertSame(
+      [$own->id()],
+      $this->libraryMediaIds(['entity_id' => $album->id(), 'elaintehtaat_selected' => $free->id()]),
+    );
+    $this->assertSame([], $this->libraryMediaIds(['elaintehtaat_selected' => $free->id()]));
     // Creating an album: only free media is offered.
     $this->assertSame([$free->id()], $this->libraryMediaIds([]));
     // Opened from another field, nothing is hidden.

@@ -8,6 +8,8 @@ use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Core\Field\FieldConfigInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
@@ -25,7 +27,8 @@ use Drupal\views\ViewExecutable;
  *
  * - Forms and APIs that validate get a violation on the album media field.
  * - Code that saves an album without validating gets an exception.
- * - The media library opened from an album hides media other albums hold.
+ * - The media library opened from an album hides media other albums hold and
+ *   media the album's widget already holds.
  * - The status report lists media still in several albums from before.
  *
  * @see \Drupal\elaintehtaat\Album\OneAlbumPerMedia
@@ -38,6 +41,11 @@ final class OneAlbumPerMediaHooks {
    * The opener the media library widget uses.
    */
   private const string WIDGET_OPENER = 'media_library.opener.field_widget';
+
+  /**
+   * The opener parameter that names the media the widget already holds.
+   */
+  private const string SELECTED_PARAMETER = 'elaintehtaat_selected';
 
   /**
    * How many media items the status report names.
@@ -97,11 +105,57 @@ final class OneAlbumPerMediaHooks {
   }
 
   /**
+   * Implements hook_field_widget_single_element_WIDGET_TYPE_form_alter().
+   *
+   * Tells the media library which media the album's widget already holds, as
+   * the form stands, so the library can hide it.
+   *
+   * @param array<string, mixed> $element
+   *   The widget element.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   * @param array<string, mixed> $context
+   *   The widget context.
+   */
+  #[Hook('field_widget_single_element_media_library_widget_form_alter')]
+  public function mediaLibraryWidgetFormAlter(array &$element, FormStateInterface $form_state, array $context): void {
+    $items = $context['items'] ?? NULL;
+    $state = $element['open_button']['#media_library_state'] ?? NULL;
+    if (
+      !$items instanceof FieldItemListInterface
+      || !$state instanceof MediaLibraryState
+      || $items->getEntity()->getEntityTypeId() !== 'node'
+      || $items->getEntity()->bundle() !== Album::BUNDLE
+      || $items->getName() !== OneAlbumPerMedia::FIELD
+    ) {
+      return;
+    }
+    $selected = array_unique(array_filter(array_map(
+      static fn (mixed $id): string => (string) $id,
+      array_column($items->getValue(), 'target_id'),
+    )));
+    if ($selected === []) {
+      return;
+    }
+
+    // The opener parameters are part of the state's tamper-proof hash, so the
+    // state is built anew rather than changed.
+    $element['open_button']['#media_library_state'] = MediaLibraryState::create(
+      $state->getOpenerId(),
+      $state->getAllowedTypeIds(),
+      $state->getSelectedTypeId(),
+      $state->getAvailableSlots(),
+      $state->getOpenerParameters() + [self::SELECTED_PARAMETER => implode(',', $selected)],
+    );
+  }
+
+  /**
    * Implements hook_views_query_alter().
    *
-   * Hides media held by other albums from the media library when it is opened
-   * from an album's media field. Media already in the album being edited stays
-   * visible.
+   * Hides from the media library, when it is opened from an album's media
+   * field, media held by other albums and media the album's widget already
+   * holds. Media the album held when last saved but no longer does in the
+   * form is offered again.
    */
   #[Hook('views_query_alter')]
   public function viewsQueryAlter(ViewExecutable $view, QueryPluginBase $query): void {
@@ -139,8 +193,14 @@ final class OneAlbumPerMediaHooks {
     }
     // The condition takes a subquery as its value, which the Views query
     // passes on to the database layer untouched.
+    $id_field = $view->storage->get('base_table') . '.mid';
     // @phpstan-ignore argument.type
-    $query->addWhere('', $view->storage->get('base_table') . '.mid', $held, 'NOT IN');
+    $query->addWhere('', $id_field, $held, 'NOT IN');
+
+    $selected = array_filter(explode(',', (string) ($parameters[self::SELECTED_PARAMETER] ?? '')));
+    if ($selected !== []) {
+      $query->addWhere('', $id_field, array_values($selected), 'NOT IN');
+    }
   }
 
   /**
