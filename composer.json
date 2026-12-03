@@ -70,6 +70,11 @@
             "tbachert/spi": false,
             "oomphinc/composer-installers-extender": true
         },
+        "policy": {
+            "advisories": {
+                "block": false
+            }
+        },
         "sort-packages": true
     },
     "extra": {

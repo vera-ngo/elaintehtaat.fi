@@ -19,6 +19,27 @@ env:
   PHP_EXTENSIONS: apcu, bcmath, gd, intl, mbstring, opcache, pdo_mysql, zip
 
 jobs:
+  # composer.json turns off Composer's advisory blocking so Dependabot can
+  # update contrib while the locked core has an advisory. This job reports
+  # those advisories instead.
+  security-audit:
+    name: Security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+
+      # Fail on advisories only: oomphinc/composer-installers-extender is
+      # abandoned with no replacement, so list abandoned packages without failing.
+      - name: Run composer audit
+        run: composer audit --locked --abandoned=report
+
   coding-style:
     name: Coding style
     runs-on: ubuntu-latest
