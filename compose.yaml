@@ -65,8 +65,9 @@ services:
       MARIADB_DATABASE: ${MYSQL_DATABASE:-drupal}
       MARIADB_USER: ${MYSQL_USER:-drupal}
       MARIADB_PASSWORD: ${MYSQL_PASSWORD:-drupal}
+    tmpfs:
+      - /var/lib/mysql
     volumes:
-      - mysql-data:/var/lib/mysql
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/drupal.cnf:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -133,5 +134,4 @@ services:
     profiles: ["ngrok"]
 
 volumes:
-  mysql-data:
   rustfs-data:
