@@ -13,7 +13,7 @@ entity_type: node
 bundle: album
 label: 'Album media'
 description: ''
-required: true
+required: false
 translatable: false
 default_value: {  }
 default_value_callback: ''
