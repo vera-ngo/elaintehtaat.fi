@@ -45,6 +45,10 @@ jobs:
         if: success() || failure()
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
 
+      - name: Run composer audit
+        if: success() || failure()
+        run: composer audit --locked --abandoned=report
+
   phpunit:
     name: PHPUnit
     runs-on: ubuntu-latest
