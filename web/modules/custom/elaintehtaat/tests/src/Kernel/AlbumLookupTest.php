@@ -6,7 +6,6 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\elaintehtaat\Album\AlbumLookup;
 use Drupal\language\Entity\ConfigurableLanguage;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -15,14 +14,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class AlbumLookupTest extends KernelTestBase {
-
-  use ContentModelTrait;
+class AlbumLookupTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [...self::CONTENT_MODEL_MODULES, 'language', 'content_translation'];
+  protected static $modules = ['language', 'content_translation'];
 
   /**
    * The service under test.
@@ -34,8 +31,6 @@ class AlbumLookupTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->installConfig(['language']);
     // Saving a node translation rebuilds the node access records.
     $this->installSchema('node', ['node_access']);

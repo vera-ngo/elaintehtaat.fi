@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\elaintehtaat\Traits;
 
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\elaintehtaat\Album\OneAlbumPerMedia;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
@@ -36,28 +37,6 @@ trait ContentModelTrait {
   use ContentTypeCreationTrait;
   use MediaTypeCreationTrait;
   use NodeCreationTrait;
-
-  /**
-   * The modules the content model depends on.
-   *
-   * Spread into the test's module list: [...self::CONTENT_MODEL_MODULES, ...].
-   */
-  public const array CONTENT_MODEL_MODULES = [
-    'system',
-    'user',
-    'field',
-    'filter',
-    'text',
-    'file',
-    'image',
-    'datetime',
-    'node',
-    'media',
-    // Stands in for Bunny Stream as the source of the video media type.
-    'media_test_source',
-    'taxonomy',
-    'link',
-  ];
 
   /**
    * The vocabulary of the species an album documents.

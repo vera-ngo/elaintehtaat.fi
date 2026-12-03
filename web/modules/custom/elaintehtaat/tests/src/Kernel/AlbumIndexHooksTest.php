@@ -8,7 +8,6 @@ use Drupal\elaintehtaat\Plugin\search_api\processor\AlbumData;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -19,14 +18,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class AlbumIndexHooksTest extends KernelTestBase {
-
-  use ContentModelTrait;
+class AlbumIndexHooksTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [...self::CONTENT_MODEL_MODULES, 'search_api_db'];
+  protected static $modules = ['search_api_db'];
 
   /**
    * The index that holds album data.
@@ -43,8 +40,6 @@ class AlbumIndexHooksTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->installEntitySchema('search_api_task');
     // Saving or deleting a node rebuilds the node access records.
     $this->installSchema('node', ['node_access']);

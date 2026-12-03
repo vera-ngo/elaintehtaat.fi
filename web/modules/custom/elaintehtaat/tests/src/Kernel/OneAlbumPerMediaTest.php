@@ -14,7 +14,6 @@ use Drupal\elaintehtaat\Entity\Image;
 use Drupal\media_library\MediaLibraryState;
 use Drupal\node\Form\NodeRevisionRevertForm;
 use Drupal\node\NodeInterface;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\views\Views;
 use PHPUnit\Framework\Attributes\Group;
@@ -29,23 +28,20 @@ use Symfony\Component\HttpFoundation\Request;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class OneAlbumPerMediaTest extends KernelTestBase {
+class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
 
-  use ContentModelTrait;
   use UserCreationTrait;
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [...self::CONTENT_MODEL_MODULES, 'views', 'media_library'];
+  protected static $modules = ['views', 'media_library'];
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     // Saving an existing node rebuilds its access records.
     $this->installSchema('node', ['node_access']);
   }
@@ -203,6 +199,29 @@ class OneAlbumPerMediaTest extends KernelTestBase {
       [$elsewhere->id(), $own->id(), $free->id()],
       $this->libraryMediaIds(['field_name' => 'field_other']),
     );
+  }
+
+  /**
+   * The album form's media library button names the media the album holds.
+   *
+   * Goes through the widget, so a hook that never runs fails the test.
+   */
+  public function testAlbumFormHidesItsMediaFromTheLibrary(): void {
+    $this->installConfig(['media_library']);
+    $this->setUpCurrentUser(['uid' => 1]);
+    $this->container->get('entity_display.repository')
+      ->getFormDisplay('node', Album::BUNDLE)
+      ->setComponent(OneAlbumPerMedia::FIELD, ['type' => 'media_library_widget'])
+      ->save();
+
+    $own = $this->createImageMedia('Own');
+    $free = $this->createImageMedia('Free');
+    $album = $this->createAlbum(['title' => 'Edited', 'field_album_media' => [$own]]);
+
+    $form = $this->container->get('entity.form_builder')->getForm($album, 'edit');
+    $state = $form[OneAlbumPerMedia::FIELD]['widget']['open_button']['#media_library_state'] ?? NULL;
+    $this->assertInstanceOf(MediaLibraryState::class, $state);
+    $this->assertSame([$free->id()], $this->libraryMediaIds($state->getOpenerParameters()));
   }
 
   /**

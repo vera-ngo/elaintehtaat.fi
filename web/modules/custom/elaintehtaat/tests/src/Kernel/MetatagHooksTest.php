@@ -8,7 +8,6 @@ use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Routing\RequestContext;
 use Drupal\Core\Routing\RouteMatch;
 use Drupal\elaintehtaat\Entity\Project;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -19,23 +18,15 @@ use Symfony\Component\HttpFoundation\Request;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class MetatagHooksTest extends KernelTestBase {
+class MetatagHooksTest extends ContentModelKernelTestBase {
 
-  use ContentModelTrait;
   use UserCreationTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = self::CONTENT_MODEL_MODULES;
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->setUpCurrentUser(permissions: ['access content', 'view media']);
   }
 

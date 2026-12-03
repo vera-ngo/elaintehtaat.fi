@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -13,23 +12,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class KeyNumbersBlockTest extends KernelTestBase {
-
-  use ContentModelTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = self::CONTENT_MODEL_MODULES;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-
-    $this->installContentModel();
-  }
+class KeyNumbersBlockTest extends ContentModelKernelTestBase {
 
   /**
    * Counts only published albums, media and projects.

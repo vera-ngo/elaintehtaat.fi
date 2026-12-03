@@ -10,7 +10,6 @@ use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\Core\Entity\Entity\EntityViewMode;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Project;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -20,22 +19,13 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class ProjectSummaryHooksTest extends KernelTestBase {
-
-  use ContentModelTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = self::CONTENT_MODEL_MODULES;
+class ProjectSummaryHooksTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
 
     // The card view mode is site config, which a kernel test does not install,
     // so without this the card build would fall back to the default display

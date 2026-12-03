@@ -11,7 +11,6 @@ use Drupal\search_api\Entity\Index;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\ItemInterface;
 use Drupal\search_api\Utility\Utility;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -22,14 +21,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class AlbumDataProcessorTest extends KernelTestBase {
-
-  use ContentModelTrait;
+class AlbumDataProcessorTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [...self::CONTENT_MODEL_MODULES, 'language', 'content_translation'];
+  protected static $modules = ['language', 'content_translation'];
 
   /**
    * The index the items are built for.
@@ -41,8 +38,6 @@ class AlbumDataProcessorTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->installConfig(['language']);
     // Saving a node translation rebuilds the node access records.
     $this->installSchema('node', ['node_access']);

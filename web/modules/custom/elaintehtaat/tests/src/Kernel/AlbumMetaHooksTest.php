@@ -10,7 +10,6 @@ use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
 use Drupal\node\NodeInterface;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -19,22 +18,13 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class AlbumMetaHooksTest extends KernelTestBase {
-
-  use ContentModelTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = self::CONTENT_MODEL_MODULES;
+class AlbumMetaHooksTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     // The card links to projects and terms, so the routes have to be there.
     $this->container->get('router.builder')->rebuild();
   }

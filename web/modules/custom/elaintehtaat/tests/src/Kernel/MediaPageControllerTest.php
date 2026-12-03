@@ -14,7 +14,6 @@ use Drupal\image\Entity\ImageStyle;
 use Drupal\media\MediaInterface;
 use Drupal\responsive_image\Entity\ResponsiveImageStyle;
 use Drupal\taxonomy\Entity\Term;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -25,16 +24,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class MediaPageControllerTest extends KernelTestBase {
+class MediaPageControllerTest extends ContentModelKernelTestBase {
 
-  use ContentModelTrait;
   use UserCreationTrait;
 
   /**
    * {@inheritdoc}
    */
   protected static $modules = [
-    ...self::CONTENT_MODEL_MODULES,
     'breakpoint',
     'responsive_image',
   ];
@@ -76,8 +73,6 @@ class MediaPageControllerTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
 
     $this->licence = $this->createLicence();
     $this->species = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');

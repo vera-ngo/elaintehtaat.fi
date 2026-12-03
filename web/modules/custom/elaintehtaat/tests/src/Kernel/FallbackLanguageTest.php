@@ -16,7 +16,6 @@ use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Hook\FallbackLanguageHooks;
 use Drupal\elaintehtaat\Language\FallbackLanguage;
 use Drupal\language\Entity\ConfigurableLanguage;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -30,16 +29,14 @@ use Symfony\Component\Routing\Route;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class FallbackLanguageTest extends KernelTestBase {
+class FallbackLanguageTest extends ContentModelKernelTestBase {
 
-  use ContentModelTrait;
   use UserCreationTrait;
 
   /**
    * {@inheritdoc}
    */
   protected static $modules = [
-    ...self::CONTENT_MODEL_MODULES,
     'language',
     'content_translation',
     // The media page shows the image in a responsive image style.
@@ -52,8 +49,6 @@ class FallbackLanguageTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->installConfig(['language']);
     // Saving a node translation rebuilds the node access records.
     $this->installSchema('node', ['node_access']);
