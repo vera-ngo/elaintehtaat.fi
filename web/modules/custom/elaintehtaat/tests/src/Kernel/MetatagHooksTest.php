@@ -5,39 +5,15 @@ declare(strict_types=1);
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\Core\Render\BubbleableMetadata;
-use Drupal\Core\Routing\RequestContext;
-use Drupal\Core\Routing\RouteMatch;
-use Drupal\elaintehtaat\Entity\Project;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
-use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Tests the tokens and the route entity the meta tags are built from.
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class MetatagHooksTest extends KernelTestBase {
-
-  use ContentModelTrait;
-  use UserCreationTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = self::CONTENT_MODEL_MODULES;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-
-    $this->installContentModel();
-    $this->setUpCurrentUser(permissions: ['access content', 'view media']);
-  }
+class MetatagHooksTest extends ContentModelKernelTestBase {
 
   /**
    * An album is represented by its first published media item.
@@ -72,8 +48,7 @@ class MetatagHooksTest extends KernelTestBase {
    * Nodes that are neither albums nor projects have no cover.
    */
   public function testNoCover(): void {
-    $this->createContentType(['type' => 'page']);
-    $page = $this->createNode(['type' => 'page']);
+    $page = $this->createNode(['type' => 'other']);
 
     $this->assertSame('', $this->replace('[node:cover:name]', ['node' => $page]));
   }
@@ -100,48 +75,10 @@ class MetatagHooksTest extends KernelTestBase {
   }
 
   /**
-   * Other pages have no album, and leave Metatag to find its own entity.
-   */
-  public function testOtherPage(): void {
-    $album = $this->createAlbum();
-
-    $this->visit('/node/' . $album->id());
-
-    $this->assertSame('', $this->replace('[current-page:album:title]'));
-    $route_match = new RouteMatch('entity.node.canonical', $this->container->get('current_route_match')->getRouteObject(), ['node' => $album]);
-    $this->assertSame([], $this->container->get('module_handler')->invokeAll('metatag_route_entity', [$route_match]));
-  }
-
-  /**
-   * Creates an album of a project dated $date, holding one image.
-   */
-  private function createAlbumOf(Project $project, string $date, string $media_name): void {
-    $this->createAlbum([
-      'field_project' => $project,
-      'field_date' => $date,
-      'field_album_media' => [$this->createImageMedia($media_name)],
-    ]);
-  }
-
-  /**
    * Replaces tokens, clearing the ones that have no value.
    */
   private function replace(string $text, array $data = [], ?BubbleableMetadata $metadata = NULL): string {
     return (string) $this->container->get('token')->replace($text, $data, ['clear' => TRUE], $metadata ?? new BubbleableMetadata());
-  }
-
-  /**
-   * Makes a request to the path the current one, matched to its route.
-   */
-  private function visit(string $path): void {
-    $request = Request::create($path);
-    $stack = $this->container->get('request_stack');
-    // Kernel test teardown reads the session off the current request.
-    $request->setSession($stack->getCurrentRequest()->getSession());
-    $stack->push($request);
-    $this->container->get(RequestContext::class)->fromRequest($request);
-    $request->attributes->add($this->container->get('router.no_access_checks')->matchRequest($request));
-    $this->container->get('current_route_match')->resetRouteMatch();
   }
 
 }

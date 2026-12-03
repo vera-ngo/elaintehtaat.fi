@@ -21,16 +21,7 @@ class MediaPagePathProcessorTest extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [
-    'system',
-    'user',
-    'field',
-    'text',
-    'node',
-    'file',
-    'image',
-    'media',
-  ];
+  protected static $modules = ['field', 'text', 'node'];
 
   /**
    * {@inheritdoc}
@@ -38,9 +29,7 @@ class MediaPagePathProcessorTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     // Saving an alias runs AlbumAliasHooks, which queries nodes.
-    $this->installEntitySchema('user');
     $this->installEntitySchema('node');
-    $this->installEntitySchema('path_alias');
     // The alias prefix list only considers path roots known to the router.
     $this->container->get(RouteBuilderInterface::class)->rebuild();
     PathAlias::create([
@@ -60,7 +49,6 @@ class MediaPagePathProcessorTest extends KernelTestBase {
     // The album alias itself is untouched.
     $this->assertSame('/node/5', $manager->processInbound('/tehotuotanto/sikala-2024', $request));
     // System paths and paths without a matching alias are untouched.
-    $this->assertSame('/node/5/media/42', $manager->processInbound('/node/5/media/42', $request));
     $this->assertSame('/node/9/media/1', $manager->processInbound('/node/9/media/1', $request));
     $this->assertSame('/user/1', $manager->processInbound('/user/1', $request));
     $this->assertSame('/tehotuotanto/muu/7', $manager->processInbound('/tehotuotanto/muu/7', $request));

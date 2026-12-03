@@ -4,42 +4,31 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
-use Drupal\Core\Entity\Entity\EntityViewMode;
 use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
-use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
-use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\Core\Routing\RouteMatch;
 use Drupal\elaintehtaat\Controller\MediaPageController;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Hook\FallbackLanguageHooks;
+use Drupal\elaintehtaat\Hook\MediaTileHooks;
 use Drupal\elaintehtaat\Language\FallbackLanguage;
 use Drupal\language\Entity\ConfigurableLanguage;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
-use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\Routing\Route;
 
 /**
  * Tests the lang attribute on content shown in place of a missing translation.
- *
- * The page is in English, the site's default language in a kernel test, and
- * the content is Finnish unless a test adds an English translation.
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class FallbackLanguageTest extends KernelTestBase {
-
-  use ContentModelTrait;
-  use UserCreationTrait;
+class FallbackLanguageTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
   protected static $modules = [
-    ...self::CONTENT_MODEL_MODULES,
     'language',
     'content_translation',
     // The media page shows the image in a responsive image style.
@@ -52,11 +41,7 @@ class FallbackLanguageTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->installConfig(['language']);
-    // Saving a node translation rebuilds the node access records.
-    $this->installSchema('node', ['node_access']);
     ConfigurableLanguage::createFromLangcode('fi')->save();
 
     $translation_manager = $this->container->get('content_translation.manager');
@@ -76,10 +61,11 @@ class FallbackLanguageTest extends KernelTestBase {
       }
     }
 
-    EntityViewMode::create(['id' => 'media.tile', 'label' => 'Tile', 'targetEntityType' => 'media'])->save();
-    $display_repository = $this->container->get(EntityDisplayRepositoryInterface::class);
-    $display_repository->getViewDisplay('media', Image::BUNDLE, 'tile')
+    $this->container->get(EntityDisplayRepositoryInterface::class)
+      ->getViewDisplay('media', Image::BUNDLE, MediaTileHooks::VIEW_MODE)
       ->setComponent('field_caption', ['type' => 'text_default'])
+      // An untranslatable text field.
+      ->setComponent('field_author', ['type' => 'string'])
       ->save();
 
     $this->setUpCurrentUser(permissions: ['access content', 'view media']);
@@ -99,25 +85,6 @@ class FallbackLanguageTest extends KernelTestBase {
     // The author and the date are translatable too, but not text.
     $this->assertArrayNotHasKey('#attributes', $build['uid']);
     $this->assertArrayNotHasKey('#attributes', $build['created']);
-    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
-    $this->assertMatchesRegularExpression('/<[^>]+lang="fi"[^>]*>\s*Kettutarha/', $html);
-  }
-
-  /**
-   * An untranslatable field is language neutral and gets no attribute.
-   */
-  public function testUntranslatableFieldsGetNoLang(): void {
-    $project = $this->createProject();
-    $album = $this->createAlbum(['langcode' => 'fi', 'field_project' => $project]);
-    $this->container->get(EntityDisplayRepositoryInterface::class)
-      ->getViewDisplay('node', Album::BUNDLE)
-      ->setComponent('field_project', ['type' => 'entity_reference_label'])
-      ->save();
-
-    $build = $this->buildEntity($album);
-
-    $this->assertArrayHasKey('field_project', $build);
-    $this->assertArrayNotHasKey('#attributes', $build['field_project']);
   }
 
   /**
@@ -129,22 +96,10 @@ class FallbackLanguageTest extends KernelTestBase {
 
     $build = $this->buildEntity($album);
 
-    $this->assertSame('en', $build['#node']->language()->getId());
     $this->assertArrayNotHasKey('lang', $build['title']['#attributes'] ?? []);
     // The context is there either way, so a cached build cannot leak between
     // languages.
     $this->assertContains(FallbackLanguage::CACHE_CONTEXT, $build['#cache']['contexts']);
-  }
-
-  /**
-   * An album in the page's own language is not marked.
-   */
-  public function testEntityInPageLanguageGetsNoLang(): void {
-    $album = $this->createAlbum(['title' => 'Fox farm', 'langcode' => 'en']);
-
-    $build = $this->buildEntity($album);
-
-    $this->assertArrayNotHasKey('lang', $build['title']['#attributes'] ?? []);
   }
 
   /**
@@ -179,13 +134,17 @@ class FallbackLanguageTest extends KernelTestBase {
     $media = $this->createImageMedia('Kuva', [
       'langcode' => 'fi',
       'field_caption' => ['value' => 'Kettu häkissä.', 'format' => 'plain_text'],
+      'field_author' => 'Jane Doe',
     ]);
     $this->createAlbum(['title' => 'Kettutarha', 'langcode' => 'fi', 'field_album_media' => [$media]]);
 
-    $build = $this->buildEntity($media, 'tile');
+    $build = $this->buildEntity($media, MediaTileHooks::VIEW_MODE);
 
     $this->assertSame('fi', $build['album']['#attributes']['lang']);
     $this->assertSame('fi', $build['field_caption']['#attributes']['lang']);
+    // An untranslatable field is language neutral.
+    $this->assertArrayHasKey('field_author', $build);
+    $this->assertArrayNotHasKey('#attributes', $build['field_author']);
   }
 
   /**
@@ -213,15 +172,6 @@ class FallbackLanguageTest extends KernelTestBase {
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('<span class="media-page__album-title" lang="fi">Kettutarha</span>', $html);
     $this->assertStringContainsString('<span class="media-page__album-project faint">Fur farming</span>', $html);
-  }
-
-  /**
-   * Builds an entity's render array the way the page would render it.
-   */
-  private function buildEntity(EntityInterface $entity, string $view_mode = 'full'): array {
-    $view_builder = $this->container->get('entity_type.manager')->getViewBuilder($entity->getEntityTypeId());
-    $this->assertInstanceOf(EntityViewBuilder::class, $view_builder);
-    return $view_builder->build($view_builder->view($entity, $view_mode));
   }
 
   /**

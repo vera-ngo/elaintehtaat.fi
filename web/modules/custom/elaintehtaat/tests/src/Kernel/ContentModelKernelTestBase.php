@@ -2,28 +2,41 @@
 
 declare(strict_types=1);
 
-namespace Drupal\Tests\elaintehtaat\Traits;
+namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\Core\Entity\Entity\EntityViewMode;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\elaintehtaat\Album\OneAlbumPerMedia;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
 use Drupal\elaintehtaat\Entity\Project;
 use Drupal\elaintehtaat\Entity\Video;
+use Drupal\elaintehtaat\Hook\MediaTileHooks;
+use Drupal\elaintehtaat\Plugin\search_api\processor\AlbumData;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
+use Drupal\search_api\Entity\Index;
+use Drupal\search_api\IndexInterface;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
 use Drupal\Tests\node\Traits\NodeCreationTrait;
+use Drupal\Tests\user\Traits\UserCreationTrait;
 
 /**
- * Sets up the site's content model in kernel tests, and creates content in it.
+ * Base class for kernel tests that run on the site's content model.
+ *
+ * Sets up the content model and creates content in it. List only the modules
+ * a test needs beyond the content model in its own $modules: the lists of the
+ * whole class hierarchy are enabled.
  *
  * @see \Drupal\elaintehtaat\Entity\Album
  * @see \Drupal\elaintehtaat\Entity\Image
@@ -31,20 +44,27 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  * @see \Drupal\elaintehtaat\Entity\Project
  * @see \Drupal\elaintehtaat\Entity\Video
  */
-trait ContentModelTrait {
+abstract class ContentModelKernelTestBase extends KernelTestBase {
 
   use ContentTypeCreationTrait;
   use MediaTypeCreationTrait;
   use NodeCreationTrait;
+  use UserCreationTrait;
 
   /**
-   * The modules the content model depends on.
-   *
-   * Spread into the test's module list: [...self::CONTENT_MODEL_MODULES, ...].
+   * The vocabulary of the species an album documents.
    */
-  public const array CONTENT_MODEL_MODULES = [
-    'system',
-    'user',
+  public const string SPECIES_VOCABULARY = 'species';
+
+  /**
+   * The vocabulary of the kinds of production an album documents.
+   */
+  public const string USE_VOCABULARY = 'use';
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
     'field',
     'filter',
     'text',
@@ -60,27 +80,18 @@ trait ContentModelTrait {
   ];
 
   /**
-   * The vocabulary of the species an album documents.
+   * {@inheritdoc}
    */
-  public const string SPECIES_VOCABULARY = 'species';
+  protected function setUp(): void {
+    parent::setUp();
 
-  /**
-   * The vocabulary of the kinds of production an album documents.
-   */
-  public const string USE_VOCABULARY = 'use';
-
-  /**
-   * Installs the schemas and config the content model needs, then builds it.
-   */
-  protected function installContentModel(): void {
-    $this->installEntitySchema('user');
     $this->installEntitySchema('node');
+    // Saving an existing node rebuilds its access records.
+    $this->installSchema('node', ['node_access']);
     $this->installEntitySchema('file');
     $this->installSchema('file', ['file_usage']);
     $this->installEntitySchema('media');
     $this->installEntitySchema('taxonomy_term');
-    // Saving a node runs the alias hooks.
-    $this->installEntitySchema('path_alias');
     $this->installConfig(['system', 'field', 'filter', 'file', 'image', 'media', 'node']);
 
     // Like the site's own types, none of these carries a body field.
@@ -97,6 +108,18 @@ trait ContentModelTrait {
       'mode' => 'default',
       'status' => TRUE,
     ])->setComponent($video_type->getSource()->getSourceFieldDefinition($video_type)->getName(), ['type' => 'string'])->save();
+    // The tile media is listed in.
+    EntityViewMode::create([
+      'id' => 'media.' . MediaTileHooks::VIEW_MODE,
+      'label' => 'Tile',
+      'targetEntityType' => 'media',
+    ])->save();
+    EntityViewDisplay::create([
+      'targetEntityType' => 'media',
+      'bundle' => Image::BUNDLE,
+      'mode' => MediaTileHooks::VIEW_MODE,
+      'status' => TRUE,
+    ])->save();
 
     $this->createField('node', Album::BUNDLE, 'field_project', 'entity_reference', ['target_type' => 'node']);
     $this->createField('node', Album::BUNDLE, 'field_album_media', 'entity_reference', ['target_type' => 'media'], FieldStorageConfig::CARDINALITY_UNLIMITED);
@@ -162,6 +185,21 @@ trait ContentModelTrait {
     $album = $this->createNode($values + ['type' => Album::BUNDLE, 'title' => 'Fox farm']);
     $this->assertInstanceOf(Album::class, $album);
     return $album;
+  }
+
+  /**
+   * Creates an album of a project, dated $date and holding one image.
+   *
+   * The image is named $media_name. Pass other album values, such as the
+   * status, in $values.
+   */
+  protected function createAlbumOf(Project $project, string $date, string $media_name = 'Frame', array $values = []): Album {
+    return $this->createAlbum($values + [
+      'title' => 'Fox farm ' . $date,
+      'field_project' => $project,
+      'field_date' => $date,
+      'field_album_media' => [$this->createImageMedia($media_name)],
+    ]);
   }
 
   /**
@@ -233,8 +271,11 @@ trait ContentModelTrait {
    * Writes the field row straight to the database, the way media ended up in
    * several albums before the rule existed. Only the data table is written, so
    * the album must not be translated or saved again in the test.
+   *
+   * @return \Drupal\elaintehtaat\Entity\Album
+   *   The album, loaded again so that it holds the media item.
    */
-  protected function addToAlbumDirectly(Album $album, MediaInterface $media): void {
+  protected function addToAlbumDirectly(Album $album, MediaInterface $media): Album {
     $table = $this->container->get(OneAlbumPerMedia::class)->table();
     $this->assertNotNull($table);
     [$table, $column] = $table;
@@ -247,7 +288,56 @@ trait ContentModelTrait {
       'delta' => $album->get('field_album_media')->count(),
       $column => $media->id(),
     ])->execute();
-    $this->container->get('entity_type.manager')->getStorage('node')->resetCache([$album->id()]);
+    $storage = $this->container->get(EntityTypeManagerInterface::class)->getStorage('node');
+    $storage->resetCache([$album->id()]);
+    $album = $storage->load($album->id());
+    $this->assertInstanceOf(Album::class, $album);
+
+    return $album;
+  }
+
+  /**
+   * Builds an entity's render array the way the page would, running its hooks.
+   */
+  protected function buildEntity(EntityInterface $entity, string $view_mode = 'full'): array {
+    $view_builder = $this->container->get(EntityTypeManagerInterface::class)->getViewBuilder($entity->getEntityTypeId());
+    $this->assertInstanceOf(EntityViewBuilder::class, $view_builder);
+    return $view_builder->build($view_builder->view($entity, $view_mode));
+  }
+
+  /**
+   * Creates an index over image media.
+   *
+   * @param string $id
+   *   The index ID.
+   * @param array<string, array{property_path: string, type: string}> $fields
+   *   The index fields, keyed by field ID.
+   * @param array<string, array> $processors
+   *   The processor settings.
+   * @param array $values
+   *   Other values of the index, such as the server.
+   */
+  protected function createMediaIndex(string $id, array $fields, array $processors = [AlbumData::PLUGIN_ID => []], array $values = []): IndexInterface {
+    $field_settings = [];
+    foreach ($fields as $field_id => $field) {
+      $field_settings[$field_id] = $field + ['label' => $field_id, 'datasource_id' => 'entity:media'];
+    }
+    $index = Index::create($values + [
+      'id' => $id,
+      'name' => $id,
+      'field_settings' => $field_settings,
+      'datasource_settings' => [
+        'entity:media' => [
+          'bundles' => ['default' => FALSE, 'selected' => [Image::BUNDLE]],
+          'languages' => ['default' => TRUE, 'selected' => []],
+        ],
+      ],
+      'processor_settings' => $processors,
+      'tracker_settings' => ['default' => []],
+    ]);
+    $index->save();
+
+    return $index;
   }
 
 }

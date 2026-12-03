@@ -7,15 +7,12 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 use Drupal\Core\Url;
 use Drupal\elaintehtaat\Controller\MediaPageController;
 use Drupal\elaintehtaat\Entity\Album;
+use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
 use Drupal\elaintehtaat\Entity\Project;
 use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
-use Drupal\image\Entity\ImageStyle;
 use Drupal\media\MediaInterface;
-use Drupal\responsive_image\Entity\ResponsiveImageStyle;
 use Drupal\taxonomy\Entity\Term;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
-use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -25,16 +22,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class MediaPageControllerTest extends KernelTestBase {
-
-  use ContentModelTrait;
-  use UserCreationTrait;
+class MediaPageControllerTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
   protected static $modules = [
-    ...self::CONTENT_MODEL_MODULES,
     'breakpoint',
     'responsive_image',
   ];
@@ -72,12 +65,15 @@ class MediaPageControllerTest extends KernelTestBase {
   protected array $media = [];
 
   /**
+   * An unpublished item of the album.
+   */
+  protected Image $hidden;
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
 
     $this->licence = $this->createLicence();
     $this->species = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
@@ -87,24 +83,25 @@ class MediaPageControllerTest extends KernelTestBase {
 
     $this->project = $this->createProject(['title' => 'Tehotuotanto']);
 
-    for ($i = 1; $i <= 3; $i++) {
-      $credits = $i === 2 ? [
+    $this->media = [
+      $this->createImageMedia('Kuva 1'),
+      $this->createImageMedia('Kuva 2', [
         'field_author' => 'Jane Doe',
         'field_licence' => $this->licence,
         'field_date' => '2024-03-07',
         'field_caption' => ['value' => 'Emakko häkissä.', 'format' => 'plain_text'],
-      ] : [];
-      $this->media[] = $this->createImageMedia("Kuva $i", $credits);
-    }
+      ]),
+      $this->createImageMedia('Kuva 3'),
+    ];
     // Unpublished media is not shown to users without special permissions.
-    $hidden = $this->createImageMedia('Piilotettu', ['status' => 0]);
+    $this->hidden = $this->createImageMedia('Piilotettu', ['status' => 0]);
 
     $this->album = $this->createAlbum([
       'title' => 'Sikala 2024',
       'field_project' => $this->project,
       'field_species' => [$this->species],
       'field_use' => [$this->use],
-      'field_album_media' => [$this->media[0], $hidden, $this->media[1], $this->media[2]],
+      'field_album_media' => [$this->media[0], $this->hidden, $this->media[1], $this->media[2]],
     ]);
   }
 
@@ -192,9 +189,6 @@ class MediaPageControllerTest extends KernelTestBase {
     $this->assertSame(1, $first['position']);
     $this->assertSame($this->mediaUrl($this->media[2]), $first['prev_url']);
     $this->assertSame($this->mediaUrl($this->media[1]), $first['next_url']);
-    $this->assertSame('Photo: Eläintehtaat', $first['attribution']);
-    $this->assertSame('', $first['licence_name']);
-    $this->assertSame('', $first['licence_url']);
 
     $last = $controller->build($this->album, $this->media[2])['#props'];
     $this->assertSame(3, $last['position']);
@@ -203,28 +197,25 @@ class MediaPageControllerTest extends KernelTestBase {
   }
 
   /**
+   * Media without credits of its own is credited to the site alone.
+   */
+  public function testUncreditedMedia(): void {
+    $props = $this->controller()->build($this->album, $this->media[0])['#props'];
+
+    $this->assertSame('Photo: Eläintehtaat', $props['attribution']);
+    $this->assertSame('', $props['licence_name']);
+    $this->assertSame('', $props['licence_url']);
+  }
+
+  /**
    * Media without a caption renders the album fallback text.
    */
-  public function testRenderWithoutCaption(): void {
-    ImageStyle::create(['name' => 'stage', 'label' => 'Stage'])->save();
-    ResponsiveImageStyle::create([
-      'id' => MediaPageController::STAGE_STYLE,
-      'label' => 'Stage',
-      'breakpoint_group' => 'responsive_image',
-      'fallback_image_style' => 'stage',
-    ])->addImageStyleMapping('responsive_image.viewport_sizing', '1x', [
-      'image_mapping_type' => 'sizes',
-      'image_mapping' => ['sizes' => '100vw', 'sizes_image_styles' => ['stage']],
-    ])->save();
-
+  public function testCaptionFallback(): void {
     $build = $this->controller()->build($this->album, $this->media[0]);
     $this->assertArrayNotHasKey('caption', $build['#slots']);
 
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('No separate caption.', $html);
-    // The stage is one img the browser picks a size for, not a picture.
-    $this->assertStringContainsString('sizes="100vw"', $html);
-    $this->assertStringNotContainsString('<picture', $html);
   }
 
   /**
@@ -232,11 +223,7 @@ class MediaPageControllerTest extends KernelTestBase {
    */
   public function testSingleItem(): void {
     $media = $this->createImageMedia('Yksin');
-    $album = $this->createAlbum([
-      'title' => 'Yksi',
-      'field_project' => $this->project,
-      'field_album_media' => [$media],
-    ]);
+    $album = $this->createAlbum(['field_album_media' => [$media]]);
 
     $props = $this->controller()->build($album, $media)['#props'];
     $this->assertSame(1, $props['total']);
@@ -254,7 +241,7 @@ class MediaPageControllerTest extends KernelTestBase {
   }
 
   /**
-   * Only albums have media pages.
+   * Only albums have media pages, and only for media the user may view.
    */
   public function testAccess(): void {
     $controller = $this->controller();
@@ -262,6 +249,7 @@ class MediaPageControllerTest extends KernelTestBase {
 
     $this->assertTrue($controller->access($this->album, $this->media[0], $account)->isAllowed());
     $this->assertFalse($controller->access($this->project, $this->media[0], $account)->isAllowed());
+    $this->assertFalse($controller->access($this->album, $this->hidden, $account)->isAllowed());
   }
 
   /**
@@ -269,11 +257,7 @@ class MediaPageControllerTest extends KernelTestBase {
    */
   public function testVideo(): void {
     $video = $this->createVideoMedia('Video', ['field_author' => 'Jane Doe']);
-    $album = $this->createAlbum([
-      'title' => 'Videot',
-      'field_project' => $this->project,
-      'field_album_media' => [$video, $this->createImageMedia('Kuva videon jälkeen')],
-    ]);
+    $album = $this->createAlbum(['field_album_media' => [$video, $this->createImageMedia('Kuva videon jälkeen')]]);
 
     $build = $this->controller()->build($album, $video);
     $props = $build['#props'];

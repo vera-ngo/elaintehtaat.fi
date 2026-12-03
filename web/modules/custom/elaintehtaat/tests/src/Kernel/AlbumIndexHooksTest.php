@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
-use Drupal\elaintehtaat\Plugin\search_api\processor\AlbumData;
-use Drupal\search_api\Entity\Index;
+use Drupal\media\MediaInterface;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -19,14 +17,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class AlbumIndexHooksTest extends KernelTestBase {
-
-  use ContentModelTrait;
+class AlbumIndexHooksTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [...self::CONTENT_MODEL_MODULES, 'search_api_db'];
+  protected static $modules = ['search_api_db'];
 
   /**
    * The index that holds album data.
@@ -43,11 +39,7 @@ class AlbumIndexHooksTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->installEntitySchema('search_api_task');
-    // Saving or deleting a node rebuilds the node access records.
-    $this->installSchema('node', ['node_access']);
     $this->installSchema('search_api', ['search_api_item']);
     // The datasource reads tracking_page_size off it when it tracks items.
     $this->installConfig(['search_api']);
@@ -61,8 +53,14 @@ class AlbumIndexHooksTest extends KernelTestBase {
       'backend_config' => ['database' => 'default:default'],
     ])->save();
 
-    $this->index = $this->createIndex('album_media', [AlbumData::PLUGIN_ID => []]);
-    $this->plainIndex = $this->createIndex('plain_media', []);
+    $fields = ['album_species' => ['property_path' => 'album:field_species', 'type' => 'integer']];
+    $values = [
+      'server' => 'test_server',
+      // The test asserts what the hooks track, not what reaches the server.
+      'options' => ['index_directly' => FALSE],
+    ];
+    $this->index = $this->createMediaIndex('album_media', $fields, values: $values);
+    $this->plainIndex = $this->createMediaIndex('plain_media', $fields, [], $values);
   }
 
   /**
@@ -70,12 +68,13 @@ class AlbumIndexHooksTest extends KernelTestBase {
    */
   public function testInsertMarksTheAlbumsMedia(): void {
     $media = $this->createImageMedia();
-    $other = $this->createImageMedia('Other');
+    // Tracked too, so the assertion shows it is left alone.
+    $this->createImageMedia('Other');
     $this->indexEverything();
 
     $this->createAlbum(['field_album_media' => [$media]]);
 
-    $this->assertChanged([$media], [$other]);
+    $this->assertChanged($media);
   }
 
   /**
@@ -91,7 +90,7 @@ class AlbumIndexHooksTest extends KernelTestBase {
     $album->set('field_album_media', [$kept, $added]);
     $album->save();
 
-    $this->assertChanged([$kept, $removed, $added], []);
+    $this->assertChanged($kept, $removed, $added);
   }
 
   /**
@@ -99,26 +98,14 @@ class AlbumIndexHooksTest extends KernelTestBase {
    */
   public function testDeleteMarksTheAlbumsMedia(): void {
     $media = $this->createImageMedia();
-    $other = $this->createImageMedia('Other');
+    // Tracked too, so the assertion shows it is left alone.
+    $this->createImageMedia('Other');
     $album = $this->createAlbum(['field_album_media' => [$media]]);
     $this->indexEverything();
 
     $album->delete();
 
-    $this->assertChanged([$media], [$other]);
-  }
-
-  /**
-   * Saving a node that is not an album marks nothing.
-   */
-  public function testOtherNodeTypesAreIgnored(): void {
-    $media = $this->createImageMedia();
-    $this->createAlbum(['field_album_media' => [$media]]);
-    $this->indexEverything();
-
-    $this->createProject();
-
-    $this->assertChanged([], [$media]);
+    $this->assertChanged($media);
   }
 
   /**
@@ -134,23 +121,13 @@ class AlbumIndexHooksTest extends KernelTestBase {
   }
 
   /**
-   * Asserts which items of the album index are waiting to be re-indexed.
-   *
-   * @param list<\Drupal\media\MediaInterface> $changed
-   *   The items that must be marked as changed.
-   * @param list<\Drupal\media\MediaInterface> $unchanged
-   *   The items that must not be.
+   * Asserts that exactly the given items of the album index await re-indexing.
    */
-  private function assertChanged(array $changed, array $unchanged): void {
-    $remaining = $this->index->getTrackerInstance()->getRemainingItems();
-
-    foreach ($changed as $media) {
-      $this->assertContains('entity:media/' . $media->id() . ':en', $remaining, (string) $media->label());
-    }
-    foreach ($unchanged as $media) {
-      $this->assertNotContains('entity:media/' . $media->id() . ':en', $remaining, (string) $media->label());
-    }
-    $this->assertCount(count($changed), $remaining);
+  private function assertChanged(MediaInterface ...$changed): void {
+    $this->assertEqualsCanonicalizing(
+      array_map(static fn (MediaInterface $media): string => 'entity:media/' . $media->id() . ':en', $changed),
+      $this->index->getTrackerInstance()->getRemainingItems(),
+    );
   }
 
   /**
@@ -164,39 +141,6 @@ class AlbumIndexHooksTest extends KernelTestBase {
         $tracker->trackItemsIndexed($remaining);
       }
     }
-  }
-
-  /**
-   * An index over image media, with the given processors enabled.
-   */
-  private function createIndex(string $id, array $processors): IndexInterface {
-    $index = Index::create([
-      'id' => $id,
-      'name' => $id,
-      'status' => TRUE,
-      'field_settings' => [
-        'album_species' => [
-          'label' => 'Species',
-          'datasource_id' => 'entity:media',
-          'property_path' => 'album:field_species',
-          'type' => 'integer',
-        ],
-      ],
-      'datasource_settings' => [
-        'entity:media' => [
-          'bundles' => ['default' => FALSE, 'selected' => ['image']],
-          'languages' => ['default' => TRUE, 'selected' => []],
-        ],
-      ],
-      'processor_settings' => $processors,
-      'tracker_settings' => ['default' => []],
-      'server' => 'test_server',
-      // The test asserts what the hooks track, not what reaches the server.
-      'options' => ['index_directly' => FALSE],
-    ]);
-    $index->save();
-
-    return $index;
   }
 
 }

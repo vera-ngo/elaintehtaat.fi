@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
-use Drupal\Core\Entity\Entity\EntityViewMode;
-use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
 use Drupal\Core\Entity\EntityViewBuilder;
-use Drupal\media\MediaInterface;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
-use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\elaintehtaat\Hook\MediaTileHooks;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -18,30 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class MediaTileHooksTest extends KernelTestBase {
-
-  use ContentModelTrait;
-  use UserCreationTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = self::CONTENT_MODEL_MODULES;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-
-    $this->installContentModel();
-
-    EntityViewMode::create(['id' => 'media.tile', 'label' => 'Tile', 'targetEntityType' => 'media'])->save();
-    $this->container->get(EntityDisplayRepositoryInterface::class)
-      ->getViewDisplay('media', 'image', 'tile')
-      ->setStatus(TRUE)
-      ->save();
-  }
+class MediaTileHooksTest extends ContentModelKernelTestBase {
 
   /**
    * A tile links to the media page of the published album containing the item.
@@ -53,7 +26,7 @@ class MediaTileHooksTest extends KernelTestBase {
       'field_album_media' => [$media],
     ]);
 
-    $build = $this->buildTile($media);
+    $build = $this->buildEntity($media, MediaTileHooks::VIEW_MODE);
 
     $this->assertSame('Broiler house', $build['album']['#title']);
     $url = $build['album']['#url'];
@@ -81,7 +54,7 @@ class MediaTileHooksTest extends KernelTestBase {
 
     $tiles = $shown->get('field_album_media')->view([
       'type' => 'entity_reference_entity_view',
-      'settings' => ['view_mode' => 'tile'],
+      'settings' => ['view_mode' => MediaTileHooks::VIEW_MODE],
     ]);
     $view_builder = $this->container->get('entity_type.manager')->getViewBuilder('media');
     $this->assertInstanceOf(EntityViewBuilder::class, $view_builder);
@@ -109,19 +82,20 @@ class MediaTileHooksTest extends KernelTestBase {
     ]);
 
     foreach ([$orphan, $drafted] as $media) {
-      $build = $this->buildTile($media);
+      $build = $this->buildEntity($media, MediaTileHooks::VIEW_MODE);
       $this->assertArrayNotHasKey('album', $build);
       $this->assertContains('node_list:album', $build['#cache']['tags']);
     }
   }
 
   /**
-   * Builds the render array of a media item, running hook_media_view().
+   * Only tiles get the link.
    */
-  private function buildTile(MediaInterface $media, string $view_mode = 'tile'): array {
-    $view_builder = $this->container->get('entity_type.manager')->getViewBuilder('media');
-    $this->assertInstanceOf(EntityViewBuilder::class, $view_builder);
-    return $view_builder->build($view_builder->view($media, $view_mode));
+  public function testOtherViewModesAreUntouched(): void {
+    $media = $this->createImageMedia();
+    $this->createAlbum(['field_album_media' => [$media]]);
+
+    $this->assertArrayNotHasKey('album', $this->buildEntity($media, 'default'));
   }
 
 }

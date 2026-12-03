@@ -6,7 +6,6 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\elaintehtaat\Album\AlbumLookup;
 use Drupal\language\Entity\ConfigurableLanguage;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -15,14 +14,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class AlbumLookupTest extends KernelTestBase {
-
-  use ContentModelTrait;
+class AlbumLookupTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [...self::CONTENT_MODEL_MODULES, 'language', 'content_translation'];
+  protected static $modules = ['language'];
 
   /**
    * The service under test.
@@ -34,11 +31,7 @@ class AlbumLookupTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-
-    $this->installContentModel();
     $this->installConfig(['language']);
-    // Saving a node translation rebuilds the node access records.
-    $this->installSchema('node', ['node_access']);
     $this->lookup = $this->container->get(AlbumLookup::class);
   }
 
@@ -89,11 +82,7 @@ class AlbumLookupTest extends KernelTestBase {
   public function testAlbumOfWithLeftoverDuplicates(): void {
     $media = $this->createImageMedia();
     $this->createAlbum(['title' => 'Older', 'created' => 100, 'field_album_media' => [$media]]);
-    $newer = $this->createAlbum([
-      'title' => 'Newer',
-      'created' => 200,
-      'field_album_media' => [$this->createImageMedia('Other')],
-    ]);
+    $newer = $this->createAlbum(['title' => 'Newer', 'created' => 200]);
     $this->addToAlbumDirectly($newer, $media);
 
     $this->assertSame($newer->id(), $this->lookup->albumOf($media)?->id());
@@ -112,7 +101,9 @@ class AlbumLookupTest extends KernelTestBase {
       $this->lookup->mediaIdsOf($album),
     );
     // A node that is not an album holds no media, whatever it references.
-    $this->assertSame([], $this->lookup->mediaIdsOf($this->createProject()));
+    $this->createField('node', 'other', 'field_album_media', 'entity_reference', storage_exists: TRUE);
+    $other = $this->createNode(['type' => 'other', 'field_album_media' => [$first]]);
+    $this->assertSame([], $this->lookup->mediaIdsOf($other));
   }
 
 }

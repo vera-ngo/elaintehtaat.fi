@@ -14,8 +14,6 @@ use Drupal\elaintehtaat\Entity\Image;
 use Drupal\media_library\MediaLibraryState;
 use Drupal\node\Form\NodeRevisionRevertForm;
 use Drupal\node\NodeInterface;
-use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
-use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\views\Views;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -29,26 +27,12 @@ use Symfony\Component\HttpFoundation\Request;
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
-class OneAlbumPerMediaTest extends KernelTestBase {
-
-  use ContentModelTrait;
-  use UserCreationTrait;
+class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [...self::CONTENT_MODEL_MODULES, 'views', 'media_library'];
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-
-    $this->installContentModel();
-    // Saving an existing node rebuilds its access records.
-    $this->installSchema('node', ['node_access']);
-  }
+  protected static $modules = ['views', 'media_library'];
 
   /**
    * Media another album holds is rejected, naming that album.
@@ -110,11 +94,8 @@ class OneAlbumPerMediaTest extends KernelTestBase {
   public function testLeftoverDuplicatesDoNotBlockEditing(): void {
     $media = $this->createImageMedia();
     $first = $this->createAlbum(['title' => 'First', 'field_album_media' => [$media]]);
-    $second = $this->createAlbum(['title' => 'Second', 'field_album_media' => [$this->createImageMedia('Other')]]);
-    $this->addToAlbumDirectly($second, $media);
+    $second = $this->addToAlbumDirectly($this->createAlbum(['title' => 'Second']), $media);
 
-    $second = Album::load($second->id());
-    $this->assertInstanceOf(Album::class, $second);
     $second->setTitle('Second, renamed');
     $this->assertSame([], $this->messages($second));
     $second->save();
@@ -147,10 +128,14 @@ class OneAlbumPerMediaTest extends KernelTestBase {
       [(string) $media->id() => [(string) $first->id(), (string) $second->id()]],
       $this->container->get(OneAlbumPerMedia::class)->mediaInSeveralAlbums(),
     );
-    // The exemption is for that one save: saving without validating is
-    // blocked again.
+    // The exemption is for that one save: the next save of the album is
+    // checked again.
+    $taken = $this->createImageMedia('Taken');
+    $this->createAlbum(['title' => 'Third', 'field_album_media' => [$taken]]);
+    $reverted = Album::load($first->id());
+    $this->assertInstanceOf(Album::class, $reverted);
     $this->expectException(EntityStorageException::class);
-    $this->createAlbum(['title' => 'Third', 'field_album_media' => [$media]]);
+    $reverted->set('field_album_media', [$keep, $media, $taken])->save();
   }
 
   /**
@@ -163,8 +148,7 @@ class OneAlbumPerMediaTest extends KernelTestBase {
     $requirement = $this->requirement();
     $this->assertSame(RequirementSeverity::OK, $requirement['severity']);
 
-    $second = $this->createAlbum(['title' => 'Second', 'field_album_media' => [$this->createImageMedia('Other')]]);
-    $this->addToAlbumDirectly($second, $media);
+    $this->addToAlbumDirectly($this->createAlbum(['title' => 'Second']), $media);
 
     $requirement = $this->requirement();
     $this->assertSame(RequirementSeverity::Warning, $requirement['severity']);
@@ -203,6 +187,29 @@ class OneAlbumPerMediaTest extends KernelTestBase {
       [$elsewhere->id(), $own->id(), $free->id()],
       $this->libraryMediaIds(['field_name' => 'field_other']),
     );
+  }
+
+  /**
+   * The album form's media library button names the media the album holds.
+   *
+   * Goes through the widget, so a hook that never runs fails the test.
+   */
+  public function testAlbumFormHidesItsMediaFromTheLibrary(): void {
+    $this->installConfig(['media_library']);
+    $this->setUpCurrentUser(['uid' => 1]);
+    $this->container->get('entity_display.repository')
+      ->getFormDisplay('node', Album::BUNDLE)
+      ->setComponent(OneAlbumPerMedia::FIELD, ['type' => 'media_library_widget'])
+      ->save();
+
+    $own = $this->createImageMedia('Own');
+    $free = $this->createImageMedia('Free');
+    $album = $this->createAlbum(['title' => 'Edited', 'field_album_media' => [$own]]);
+
+    $form = $this->container->get('entity.form_builder')->getForm($album, 'edit');
+    $state = $form[OneAlbumPerMedia::FIELD]['widget']['open_button']['#media_library_state'] ?? NULL;
+    $this->assertInstanceOf(MediaLibraryState::class, $state);
+    $this->assertSame([$free->id()], $this->libraryMediaIds($state->getOpenerParameters()));
   }
 
   /**
