@@ -24,21 +24,21 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
    * An unpublished album may be empty.
    */
   public function testEmptyDraftIsValid(): void {
-    $this->assertFalse($this->isRefused($this->newAlbum(FALSE, [])));
+    $this->assertFalse($this->isRefused($this->newAlbum(['status' => FALSE])));
   }
 
   /**
    * A published album must hold media.
    */
   public function testEmptyPublishedAlbumFailsValidation(): void {
-    $this->assertTrue($this->isRefused($this->newAlbum(TRUE, [])));
+    $this->assertTrue($this->isRefused($this->newAlbum()));
   }
 
   /**
    * A published album with media is valid.
    */
   public function testPublishedAlbumWithMediaIsValid(): void {
-    $album = $this->newAlbum(TRUE, [$this->createImageMedia()]);
+    $album = $this->newAlbum([OneAlbumPerMedia::FIELD => [$this->createImageMedia()]]);
 
     $this->assertFalse($this->isRefused($album));
   }
@@ -47,7 +47,7 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
    * A saved draft cannot be published while it is empty, but can once filled.
    */
   public function testPublishingSavedDraft(): void {
-    $album = $this->newAlbum(FALSE, []);
+    $album = $this->newAlbum(['status' => FALSE]);
     $album->save();
 
     $album->setPublished();
@@ -68,23 +68,6 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
 
     $album->setUnpublished();
     $this->assertFalse($this->isRefused($album));
-  }
-
-  /**
-   * Builds an unsaved album.
-   *
-   * @param bool $published
-   *   Whether the album is published.
-   * @param list<\Drupal\media\MediaInterface> $media
-   *   The media items of the album.
-   */
-  private function newAlbum(bool $published, array $media): Album {
-    return Album::create([
-      'type' => Album::BUNDLE,
-      'title' => 'Fox farm',
-      'status' => $published,
-      OneAlbumPerMedia::FIELD => $media,
-    ]);
   }
 
   /**
