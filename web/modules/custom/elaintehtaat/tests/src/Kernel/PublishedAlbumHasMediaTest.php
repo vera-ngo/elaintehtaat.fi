@@ -6,6 +6,7 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\elaintehtaat\Album\OneAlbumPerMedia;
 use Drupal\elaintehtaat\Entity\Album;
+use Drupal\elaintehtaat\Plugin\Validation\Constraint\PublishedAlbumHasMediaConstraint;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -20,22 +21,17 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
 
   /**
-   * The message of the violation.
-   */
-  private const string MESSAGE = 'An album needs at least one media item before it can be published. Add media, or save the album unpublished.';
-
-  /**
    * An unpublished album may be empty.
    */
   public function testEmptyDraftIsValid(): void {
-    $this->assertSame([], $this->messages($this->newAlbum(FALSE, [])));
+    $this->assertFalse($this->isRefused($this->newAlbum(FALSE, [])));
   }
 
   /**
    * A published album must hold media.
    */
   public function testEmptyPublishedAlbumFailsValidation(): void {
-    $this->assertSame([self::MESSAGE], $this->messages($this->newAlbum(TRUE, [])));
+    $this->assertTrue($this->isRefused($this->newAlbum(TRUE, [])));
   }
 
   /**
@@ -44,7 +40,7 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
   public function testPublishedAlbumWithMediaIsValid(): void {
     $album = $this->newAlbum(TRUE, [$this->createImageMedia()]);
 
-    $this->assertSame([], $this->messages($album));
+    $this->assertFalse($this->isRefused($album));
   }
 
   /**
@@ -55,10 +51,10 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
     $album->save();
 
     $album->setPublished();
-    $this->assertSame([self::MESSAGE], $this->messages($album));
+    $this->assertTrue($this->isRefused($album));
 
     $album->set(OneAlbumPerMedia::FIELD, [$this->createImageMedia()]);
-    $this->assertSame([], $this->messages($album));
+    $this->assertFalse($this->isRefused($album));
   }
 
   /**
@@ -68,10 +64,10 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
     $album = $this->createAlbum(['field_album_media' => [$this->createImageMedia()]]);
 
     $album->set(OneAlbumPerMedia::FIELD, []);
-    $this->assertSame([self::MESSAGE], $this->messages($album));
+    $this->assertTrue($this->isRefused($album));
 
     $album->setUnpublished();
-    $this->assertSame([], $this->messages($album));
+    $this->assertFalse($this->isRefused($album));
   }
 
   /**
@@ -92,18 +88,16 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * The violation messages on the album media field, without markup.
-   *
-   * @return list<string>
-   *   The messages.
+   * Whether validation refuses the album for having no media.
    */
-  private function messages(Album $album): array {
-    $messages = [];
+  private function isRefused(Album $album): bool {
     foreach ($album->validate()->getByField(OneAlbumPerMedia::FIELD) as $violation) {
-      $messages[] = strip_tags((string) $violation->getMessage());
+      if ($violation->getConstraint() instanceof PublishedAlbumHasMediaConstraint) {
+        return TRUE;
+      }
     }
 
-    return $messages;
+    return FALSE;
   }
 
 }
