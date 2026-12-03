@@ -144,6 +144,21 @@ trait ContentModelTrait {
   }
 
   /**
+   * Creates an album of a project, dated $date and holding one image.
+   *
+   * The image is named $media_name. Pass other album values, such as the
+   * status, in $values.
+   */
+  protected function createAlbumOf(Project $project, string $date, string $media_name = 'Frame', array $values = []): Album {
+    return $this->createAlbum($values + [
+      'title' => 'Fox farm ' . $date,
+      'field_project' => $project,
+      'field_date' => $date,
+      'field_album_media' => [$this->createImageMedia($media_name)],
+    ]);
+  }
+
+  /**
    * Creates a published image media item backed by a copy of a core test image.
    *
    * The name doubles as the image's alt text. Pass other media values, such as
@@ -226,7 +241,7 @@ trait ContentModelTrait {
       'delta' => $album->get('field_album_media')->count(),
       $column => $media->id(),
     ])->execute();
-    $this->container->get('entity_type.manager')->getStorage('node')->resetCache([$album->id()]);
+    $this->container->get(EntityTypeManagerInterface::class)->getStorage('node')->resetCache([$album->id()]);
   }
 
 }

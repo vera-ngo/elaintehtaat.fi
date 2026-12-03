@@ -23,9 +23,6 @@ use Symfony\Component\Routing\Route;
 
 /**
  * Tests the lang attribute on content shown in place of a missing translation.
- *
- * The page is in English, the site's default language in a kernel test, and
- * the content is Finnish unless a test adds an English translation.
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]

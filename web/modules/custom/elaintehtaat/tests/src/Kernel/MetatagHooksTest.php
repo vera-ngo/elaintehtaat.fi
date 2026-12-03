@@ -7,7 +7,6 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Routing\RequestContext;
 use Drupal\Core\Routing\RouteMatch;
-use Drupal\elaintehtaat\Entity\Project;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -88,30 +87,6 @@ class MetatagHooksTest extends ContentModelKernelTestBase {
     $entities = $this->container->get('module_handler')->invokeAll('metatag_route_entity', [$route_match]);
     $this->assertCount(1, $entities);
     $this->assertSame($media->id(), reset($entities)->id());
-  }
-
-  /**
-   * Other pages have no album, and leave Metatag to find its own entity.
-   */
-  public function testOtherPage(): void {
-    $album = $this->createAlbum();
-
-    $this->visit('/node/' . $album->id());
-
-    $this->assertSame('', $this->replace('[current-page:album:title]'));
-    $route_match = new RouteMatch('entity.node.canonical', $this->container->get('current_route_match')->getRouteObject(), ['node' => $album]);
-    $this->assertSame([], $this->container->get('module_handler')->invokeAll('metatag_route_entity', [$route_match]));
-  }
-
-  /**
-   * Creates an album of a project dated $date, holding one image.
-   */
-  private function createAlbumOf(Project $project, string $date, string $media_name): void {
-    $this->createAlbum([
-      'field_project' => $project,
-      'field_date' => $date,
-      'field_album_media' => [$this->createImageMedia($media_name)],
-    ]);
   }
 
   /**

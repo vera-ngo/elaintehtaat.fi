@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\Core\Render\Markup;
+use Drupal\Core\Render\RendererInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -33,7 +34,7 @@ class TextComponentTest extends KernelTestBase {
         'tone' => 'muted',
       ],
     ];
-    $html = (string) $this->container->get('renderer')->renderRoot($build);
+    $html = (string) $this->container->get(RendererInterface::class)->renderRoot($build);
 
     $this->assertStringContainsString('class="text text--lede text--tone-muted"', $html);
     $this->assertStringContainsString('<p>Hei <strong>maailma</strong></p>', $html);

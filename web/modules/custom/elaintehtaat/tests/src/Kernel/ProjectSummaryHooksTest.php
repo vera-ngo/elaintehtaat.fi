@@ -8,7 +8,6 @@ use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\Core\Entity\Entity\EntityViewMode;
-use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Project;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -69,7 +68,7 @@ class ProjectSummaryHooksTest extends ContentModelKernelTestBase {
   public function testUnrelatedAlbumsAreLeftOut(): void {
     $project = $this->createProject();
     $this->createAlbumOf($project, '2024-01-01');
-    $this->createAlbumOf($project, '2025-01-01', status: 0);
+    $this->createAlbumOf($project, '2025-01-01', values: ['status' => 0]);
     $this->createAlbumOf($this->createProject(), '2025-06-01');
 
     $build = $this->buildProject($project);
@@ -159,19 +158,6 @@ class ProjectSummaryHooksTest extends ContentModelKernelTestBase {
     $build = $this->buildProject($project, 'full');
 
     $this->assertArrayNotHasKey('album_count', $build);
-  }
-
-  /**
-   * Creates a dated album of a project, holding one media item.
-   */
-  private function createAlbumOf(Project $project, string $date, int $status = 1): Album {
-    return $this->createAlbum([
-      'title' => 'Fox farm ' . $date,
-      'status' => $status,
-      'field_project' => $project,
-      'field_date' => $date,
-      'field_album_media' => [$this->createImageMedia()],
-    ]);
   }
 
   /**
