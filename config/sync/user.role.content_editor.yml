@@ -39,6 +39,7 @@ permissions:
   - 'access taxonomy overview'
   - 'administer footer menu items'
   - 'administer main menu items'
+  - 'administer node published status'
   - 'change own username'
   - 'create album content'
   - 'create canvas_page'
