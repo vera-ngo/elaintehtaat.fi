@@ -14,7 +14,6 @@ use Drupal\elaintehtaat\Entity\Image;
 use Drupal\media_library\MediaLibraryState;
 use Drupal\node\Form\NodeRevisionRevertForm;
 use Drupal\node\NodeInterface;
-use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\views\Views;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -30,21 +29,10 @@ use Symfony\Component\HttpFoundation\Request;
 #[RunTestsInSeparateProcesses]
 class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
 
-  use UserCreationTrait;
-
   /**
    * {@inheritdoc}
    */
   protected static $modules = ['views', 'media_library'];
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-    // Saving an existing node rebuilds its access records.
-    $this->installSchema('node', ['node_access']);
-  }
 
   /**
    * Media another album holds is rejected, naming that album.
@@ -106,11 +94,8 @@ class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
   public function testLeftoverDuplicatesDoNotBlockEditing(): void {
     $media = $this->createImageMedia();
     $first = $this->createAlbum(['title' => 'First', 'field_album_media' => [$media]]);
-    $second = $this->createAlbum(['title' => 'Second', 'field_album_media' => [$this->createImageMedia('Other')]]);
-    $this->addToAlbumDirectly($second, $media);
+    $second = $this->addToAlbumDirectly($this->createAlbum(['title' => 'Second']), $media);
 
-    $second = Album::load($second->id());
-    $this->assertInstanceOf(Album::class, $second);
     $second->setTitle('Second, renamed');
     $this->assertSame([], $this->messages($second));
     $second->save();
@@ -143,10 +128,14 @@ class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
       [(string) $media->id() => [(string) $first->id(), (string) $second->id()]],
       $this->container->get(OneAlbumPerMedia::class)->mediaInSeveralAlbums(),
     );
-    // The exemption is for that one save: saving without validating is
-    // blocked again.
+    // The exemption is for that one save: the next save of the album is
+    // checked again.
+    $taken = $this->createImageMedia('Taken');
+    $this->createAlbum(['title' => 'Third', 'field_album_media' => [$taken]]);
+    $reverted = Album::load($first->id());
+    $this->assertInstanceOf(Album::class, $reverted);
     $this->expectException(EntityStorageException::class);
-    $this->createAlbum(['title' => 'Third', 'field_album_media' => [$media]]);
+    $reverted->set('field_album_media', [$keep, $media, $taken])->save();
   }
 
   /**
@@ -159,8 +148,7 @@ class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
     $requirement = $this->requirement();
     $this->assertSame(RequirementSeverity::OK, $requirement['severity']);
 
-    $second = $this->createAlbum(['title' => 'Second', 'field_album_media' => [$this->createImageMedia('Other')]]);
-    $this->addToAlbumDirectly($second, $media);
+    $this->addToAlbumDirectly($this->createAlbum(['title' => 'Second']), $media);
 
     $requirement = $this->requirement();
     $this->assertSame(RequirementSeverity::Warning, $requirement['severity']);

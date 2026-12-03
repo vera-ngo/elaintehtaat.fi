@@ -18,18 +18,13 @@ class AdminLanguageTest extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [
-    'system',
-    'user',
-    'language',
-  ];
+  protected static $modules = ['language'];
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installEntitySchema('user');
     $this->installConfig(['language']);
   }
 

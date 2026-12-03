@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\Core\Datetime\DateFormatterInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
-use Drupal\node\NodeInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -116,7 +113,7 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
       'field_species' => [$species],
     ]);
 
-    $build = $this->build($album);
+    $build = $this->buildEntity($album, AlbumMetaHooks::VIEW_MODE);
 
     $this->assertContains('node:' . $project->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $licence->id(), $build['#cache']['tags']);
@@ -142,21 +139,24 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
    * Fields the album has no value for get no row of their own.
    */
   public function testEmptyFieldsAreLeftOut(): void {
-    $album = $this->createAlbum(['field_project' => $this->createProject()]);
+    $project = $this->createProject();
+    $album = $this->createAlbum(['field_project' => $project]);
 
-    $rows = $this->card($album)['#props']['rows'];
-
-    $this->assertCount(1, $rows);
-    $this->assertSame('Project', $rows[0]['label']);
     // No album date, so nothing dates the project either.
-    $this->assertCount(1, $rows[0]['items']);
+    $this->assertSame([
+      [
+        'label' => 'Project',
+        'items' => [['text' => 'Fur farming', 'url' => $project->toUrl()->toString()]],
+        'separator' => ' · ',
+      ],
+    ], $this->card($album)['#props']['rows']);
   }
 
   /**
    * An album with nothing to say gets no card at all.
    */
   public function testAlbumWithoutMetadataGetsNoCard(): void {
-    $build = $this->build($this->createAlbum());
+    $build = $this->buildEntity($this->createAlbum(), AlbumMetaHooks::VIEW_MODE);
 
     $this->assertArrayNotHasKey(AlbumMetaHooks::EXTRA_FIELD, $build);
   }
@@ -170,7 +170,7 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
       'field_date' => '2022-05-14',
     ]);
 
-    $build = $this->build($album, 'teaser');
+    $build = $this->buildEntity($album, 'teaser');
 
     $this->assertArrayNotHasKey(AlbumMetaHooks::EXTRA_FIELD, $build);
   }
@@ -179,20 +179,10 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
    * The card of an album.
    */
   private function card(Album $album): array {
-    $build = $this->build($album);
+    $build = $this->buildEntity($album, AlbumMetaHooks::VIEW_MODE);
     $this->assertArrayHasKey(AlbumMetaHooks::EXTRA_FIELD, $build);
 
     return $build[AlbumMetaHooks::EXTRA_FIELD];
-  }
-
-  /**
-   * Builds the render array of an album, running hook_node_view().
-   */
-  private function build(NodeInterface $album, string $view_mode = AlbumMetaHooks::VIEW_MODE): array {
-    $view_builder = $this->container->get(EntityTypeManagerInterface::class)->getViewBuilder('node');
-    $this->assertInstanceOf(EntityViewBuilder::class, $view_builder);
-
-    return $view_builder->build($view_builder->view($album, $view_mode));
   }
 
   /**

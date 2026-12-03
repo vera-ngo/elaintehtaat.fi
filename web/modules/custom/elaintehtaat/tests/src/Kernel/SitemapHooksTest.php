@@ -24,8 +24,6 @@ class SitemapHooksTest extends KernelTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'system',
-    'user',
     'field',
     'filter',
     'text',
@@ -38,9 +36,7 @@ class SitemapHooksTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installEntitySchema('user');
     $this->installEntitySchema('node');
-    $this->installEntitySchema('path_alias');
     $this->installConfig(['system', 'filter', 'node']);
     $this->createContentType(['type' => 'page']);
   }

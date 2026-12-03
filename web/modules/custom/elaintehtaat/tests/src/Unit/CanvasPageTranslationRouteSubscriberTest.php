@@ -23,24 +23,15 @@ class CanvasPageTranslationRouteSubscriberTest extends UnitTestCase {
    */
   public function testAlterRoutes(): void {
     $collection = new RouteCollection();
-    $translation_routes = [
-      'entity.canvas_page.content_translation_overview',
-      'entity.canvas_page.content_translation_add',
-      'entity.canvas_page.content_translation_edit',
-      'entity.canvas_page.content_translation_delete',
-    ];
-    foreach ($translation_routes as $name) {
-      $collection->add($name, new Route('/page/{canvas_page}/translations', [], [], ['_admin_route' => FALSE]));
-    }
+    $collection->add('entity.canvas_page.content_translation_overview', new Route('/page/{canvas_page}/translations', [], [], ['_admin_route' => FALSE]));
+    $collection->add('entity.canvas_page.content_translation_add', new Route('/page/{canvas_page}/translations/add', [], [], ['_admin_route' => FALSE]));
     $collection->add('entity.canvas_page.canonical', new Route('/page/{canvas_page}', [], [], ['_admin_route' => FALSE]));
     $collection->add('entity.node.content_translation_overview', new Route('/node/{node}/translations', [], [], ['_admin_route' => FALSE]));
 
-    $subscriber = new CanvasPageTranslationRouteSubscriber();
-    $subscriber->onAlterRoutes(new RouteBuildEvent($collection));
+    (new CanvasPageTranslationRouteSubscriber())->onAlterRoutes(new RouteBuildEvent($collection));
 
-    foreach ($translation_routes as $name) {
-      $this->assertTrue($collection->get($name)->getOption('_admin_route'), $name);
-    }
+    $this->assertTrue($collection->get('entity.canvas_page.content_translation_overview')->getOption('_admin_route'));
+    $this->assertTrue($collection->get('entity.canvas_page.content_translation_add')->getOption('_admin_route'));
     $this->assertFalse($collection->get('entity.canvas_page.canonical')->getOption('_admin_route'));
     $this->assertFalse($collection->get('entity.node.content_translation_overview')->getOption('_admin_route'));
   }

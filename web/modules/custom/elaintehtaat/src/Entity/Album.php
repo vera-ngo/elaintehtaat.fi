@@ -73,8 +73,8 @@ class Album extends Node {
   /**
    * The media items of the album, in album order.
    *
-   * Items whose media entity is gone are skipped, so the keys are renumbered
-   * and the list can be shorter than getMediaCount().
+   * Items whose media entity is gone are skipped, so the list can be shorter
+   * than the field.
    *
    * @return list<\Drupal\media\MediaInterface>
    *   The media items.
@@ -127,13 +127,6 @@ class Album extends Node {
     $cover = $this->get('field_album_media')->entity;
 
     return $cover instanceof MediaInterface ? $cover : NULL;
-  }
-
-  /**
-   * How many media items the album holds.
-   */
-  public function getMediaCount(): int {
-    return $this->hasField('field_album_media') ? $this->get('field_album_media')->count() : 0;
   }
 
   /**

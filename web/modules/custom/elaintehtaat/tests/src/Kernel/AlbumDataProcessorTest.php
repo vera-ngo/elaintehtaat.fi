@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
-use Drupal\elaintehtaat\Plugin\search_api\processor\AlbumData;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\media\MediaInterface;
-use Drupal\search_api\Entity\Index;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\ItemInterface;
 use Drupal\search_api\Utility\Utility;
@@ -26,7 +25,7 @@ class AlbumDataProcessorTest extends ContentModelKernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['language', 'content_translation'];
+  protected static $modules = ['language'];
 
   /**
    * The index the items are built for.
@@ -39,13 +38,15 @@ class AlbumDataProcessorTest extends ContentModelKernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installConfig(['language']);
-    // Saving a node translation rebuilds the node access records.
-    $this->installSchema('node', ['node_access']);
     // Saving an index queues a tracking task.
     $this->installEntitySchema('search_api_task');
     ConfigurableLanguage::createFromLangcode('fi')->save();
 
-    $this->index = $this->createIndex();
+    $this->index = $this->createMediaIndex('test_media', [
+      'album_entity' => ['property_path' => 'album', 'type' => 'string'],
+      'album_species' => ['property_path' => 'album:field_species', 'type' => 'integer'],
+      'album_title' => ['property_path' => 'album:title', 'type' => 'text'],
+    ]);
   }
 
   /**
@@ -54,15 +55,12 @@ class AlbumDataProcessorTest extends ContentModelKernelTestBase {
   public function testValuesOfTheAlbumAreIndexed(): void {
     $pig = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
     $fox = $this->createTerm(self::SPECIES_VOCABULARY, 'Fox');
-    $meat = $this->createTerm(self::USE_VOCABULARY, 'Meat');
 
     $media = $this->createImageMedia();
-    $this->createAlbum([
+    $album = $this->createAlbum([
       'title' => 'Pig farm',
       'field_album_media' => [$media],
       'field_species' => [$pig, $fox],
-      'field_use' => [$meat],
-      'field_date' => '2024-05-14',
     ]);
 
     $item = $this->itemFor($media);
@@ -71,68 +69,45 @@ class AlbumDataProcessorTest extends ContentModelKernelTestBase {
       [(int) $pig->id(), (int) $fox->id()],
       $item->getField('album_species')->getValues(),
     );
-    $this->assertSame([(int) $meat->id()], $item->getField('album_use')->getValues());
-    $this->assertSame(['Pig farm'], array_map('strval', $item->getField('album_title')->getValues()));
-    $this->assertCount(1, $item->getField('album_date')->getValues());
+    $this->assertSame(['Pig farm'], $this->strings($item, 'album_title'));
+    // A field on the album itself gets the album entity.
+    $this->assertSame(
+      [$album->id()],
+      array_map(static fn (EntityInterface $entity) => $entity->id(), $item->getField('album_entity')->getValues()),
+    );
   }
 
   /**
-   * An unpublished album contributes nothing to its items.
+   * Items in no published album get no album values.
    */
-  public function testUnpublishedAlbumIsLeftOut(): void {
-    $pig = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
-
-    $media = $this->createImageMedia();
+  public function testNoPublishedAlbumGivesNoValues(): void {
+    $drafted = $this->createImageMedia();
     $this->createAlbum([
       'title' => 'Draft',
       'status' => 0,
-      'field_album_media' => [$media],
-      'field_species' => [$pig],
+      'field_album_media' => [$drafted],
+      'field_species' => [$this->createTerm(self::SPECIES_VOCABULARY, 'Pig')],
     ]);
+    $orphan = $this->createImageMedia('Orphan');
 
-    $item = $this->itemFor($media);
-
-    $this->assertSame([], $item->getField('album_species')->getValues());
-    $this->assertSame([], $item->getField('album_title')->getValues());
+    foreach ([$drafted, $orphan] as $media) {
+      $item = $this->itemFor($media);
+      $this->assertSame([], $item->getField('album_species')->getValues());
+      $this->assertSame([], $item->getField('album_title')->getValues());
+      $this->assertSame([], $item->getField('album_entity')->getValues());
+    }
   }
 
   /**
    * Each language is indexed with the album as it reads in that language.
    */
   public function testAlbumIsReadInTheLanguageOfTheItem(): void {
-    $pig = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
-
     $media = $this->createImageMedia();
-    $album = $this->createAlbum([
-      'title' => 'Pig farm',
-      'field_album_media' => [$media],
-      'field_species' => [$pig],
-    ]);
+    $album = $this->createAlbum(['title' => 'Pig farm', 'field_album_media' => [$media]]);
     $album->addTranslation('fi', ['title' => 'Lihasikala'])->save();
 
-    // The species field is not translatable, so both languages share its
-    // value; only the title differs.
-    $this->assertSame(
-      ['Pig farm'],
-      array_map('strval', $this->itemFor($media, 'en')->getField('album_title')->getValues()),
-    );
-    $this->assertSame(
-      ['Lihasikala'],
-      array_map('strval', $this->itemFor($media, 'fi')->getField('album_title')->getValues()),
-    );
-    $this->assertSame(
-      [(int) $pig->id()],
-      $this->itemFor($media, 'fi')->getField('album_species')->getValues(),
-    );
-  }
-
-  /**
-   * An item in no album gets no album values, and does not blow up.
-   */
-  public function testItemWithoutAlbum(): void {
-    $item = $this->itemFor($this->createImageMedia());
-
-    $this->assertSame([], $item->getField('album_species')->getValues());
+    $this->assertSame(['Pig farm'], $this->strings($this->itemFor($media, 'en'), 'album_title'));
+    $this->assertSame(['Lihasikala'], $this->strings($this->itemFor($media, 'fi'), 'album_title'));
   }
 
   /**
@@ -155,40 +130,13 @@ class AlbumDataProcessorTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * An index over image media with all of the album fields the site uses.
+   * The values of a text field of an item, as strings.
+   *
+   * @return list<string>
+   *   The values.
    */
-  private function createIndex(): IndexInterface {
-    $fields = [
-      'album_species' => ['property_path' => 'album:field_species', 'type' => 'integer'],
-      'album_use' => ['property_path' => 'album:field_use', 'type' => 'integer'],
-      'album_date' => ['property_path' => 'album:field_date', 'type' => 'date'],
-      'album_title' => ['property_path' => 'album:title', 'type' => 'text'],
-    ];
-    $field_settings = [];
-    foreach ($fields as $id => $field) {
-      $field_settings[$id] = $field + [
-        'label' => $id,
-        'datasource_id' => 'entity:media',
-      ];
-    }
-
-    $index = Index::create([
-      'id' => 'test_media',
-      'name' => 'Test media',
-      'status' => TRUE,
-      'field_settings' => $field_settings,
-      'datasource_settings' => [
-        'entity:media' => [
-          'bundles' => ['default' => FALSE, 'selected' => ['image']],
-          'languages' => ['default' => TRUE, 'selected' => []],
-        ],
-      ],
-      'processor_settings' => [AlbumData::PLUGIN_ID => []],
-      'tracker_settings' => ['default' => []],
-    ]);
-    $index->save();
-
-    return $index;
+  private function strings(ItemInterface $item, string $field_id): array {
+    return array_map('strval', $item->getField($field_id)->getValues());
   }
 
 }

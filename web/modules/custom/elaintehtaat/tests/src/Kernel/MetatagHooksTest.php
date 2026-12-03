@@ -5,12 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\Core\Render\BubbleableMetadata;
-use Drupal\Core\Routing\RequestContext;
-use Drupal\Core\Routing\RouteMatch;
-use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Tests the tokens and the route entity the meta tags are built from.
@@ -18,16 +14,6 @@ use Symfony\Component\HttpFoundation\Request;
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
 class MetatagHooksTest extends ContentModelKernelTestBase {
-
-  use UserCreationTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-    $this->setUpCurrentUser(permissions: ['access content', 'view media']);
-  }
 
   /**
    * An album is represented by its first published media item.
@@ -62,8 +48,7 @@ class MetatagHooksTest extends ContentModelKernelTestBase {
    * Nodes that are neither albums nor projects have no cover.
    */
   public function testNoCover(): void {
-    $this->createContentType(['type' => 'page']);
-    $page = $this->createNode(['type' => 'page']);
+    $page = $this->createNode(['type' => 'other']);
 
     $this->assertSame('', $this->replace('[node:cover:name]', ['node' => $page]));
   }
@@ -94,20 +79,6 @@ class MetatagHooksTest extends ContentModelKernelTestBase {
    */
   private function replace(string $text, array $data = [], ?BubbleableMetadata $metadata = NULL): string {
     return (string) $this->container->get('token')->replace($text, $data, ['clear' => TRUE], $metadata ?? new BubbleableMetadata());
-  }
-
-  /**
-   * Makes a request to the path the current one, matched to its route.
-   */
-  private function visit(string $path): void {
-    $request = Request::create($path);
-    $stack = $this->container->get('request_stack');
-    // Kernel test teardown reads the session off the current request.
-    $request->setSession($stack->getCurrentRequest()->getSession());
-    $stack->push($request);
-    $this->container->get(RequestContext::class)->fromRequest($request);
-    $request->attributes->add($this->container->get('router.no_access_checks')->matchRequest($request));
-    $this->container->get('current_route_match')->resetRouteMatch();
   }
 
 }
