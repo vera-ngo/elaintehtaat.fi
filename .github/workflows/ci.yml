@@ -45,7 +45,6 @@ jobs:
         if: success() || failure()
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
 
-      # Replaces Composer's advisory blocking, which composer.json turns off.
       - name: Run composer audit
         if: success() || failure()
         run: composer audit --locked --abandoned=report
