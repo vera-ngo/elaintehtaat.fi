@@ -41,7 +41,7 @@ class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
     $media = $this->createImageMedia('Sow in a crate');
     $this->createAlbum(['title' => 'Pig farm', 'field_album_media' => [$media]]);
 
-    $album = $this->newAlbum('Second visit', [$media]);
+    $album = $this->newAlbum(['title' => 'Second visit', 'field_album_media' => [$media]]);
 
     $this->assertSame(
       ['Sow in a crate is already in the album Pig farm. Remove it from that album first.'],
@@ -55,7 +55,7 @@ class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
   public function testRepeatedMediaFailsValidation(): void {
     $media = $this->createImageMedia('Sow in a crate');
 
-    $album = $this->newAlbum('Pig farm', [$media, $media]);
+    $album = $this->newAlbum(['title' => 'Pig farm', 'field_album_media' => [$media, $media]]);
 
     $this->assertSame(['Sow in a crate is in this album more than once.'], $this->messages($album));
   }
@@ -81,7 +81,7 @@ class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
     $first = $this->createAlbum(['field_album_media' => [$media, $keep]]);
 
     $first->set('field_album_media', [$keep])->save();
-    $second = $this->newAlbum('Second visit', [$media]);
+    $second = $this->newAlbum(['title' => 'Second visit', 'field_album_media' => [$media]]);
 
     $this->assertSame([], $this->messages($second));
     $second->save();
@@ -210,18 +210,6 @@ class OneAlbumPerMediaTest extends ContentModelKernelTestBase {
     $state = $form[OneAlbumPerMedia::FIELD]['widget']['open_button']['#media_library_state'] ?? NULL;
     $this->assertInstanceOf(MediaLibraryState::class, $state);
     $this->assertSame([$free->id()], $this->libraryMediaIds($state->getOpenerParameters()));
-  }
-
-  /**
-   * An unsaved album holding the given media.
-   *
-   * @param string $title
-   *   The album title.
-   * @param list<\Drupal\media\MediaInterface> $media
-   *   The media.
-   */
-  private function newAlbum(string $title, array $media): Album {
-    return Album::create(['type' => Album::BUNDLE, 'title' => $title, 'field_album_media' => $media]);
   }
 
   /**

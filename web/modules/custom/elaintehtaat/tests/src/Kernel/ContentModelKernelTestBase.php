@@ -188,6 +188,13 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
   }
 
   /**
+   * Builds an unsaved album, published and empty unless $values says otherwise.
+   */
+  protected function newAlbum(array $values = []): Album {
+    return Album::create($values + ['type' => Album::BUNDLE, 'title' => 'Fox farm']);
+  }
+
+  /**
    * Creates an album of a project, dated $date and holding one image.
    *
    * The image is named $media_name. Pass other album values, such as the
