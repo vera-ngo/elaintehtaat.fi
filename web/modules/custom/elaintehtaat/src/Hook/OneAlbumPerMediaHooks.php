@@ -26,7 +26,8 @@ use Drupal\views\ViewExecutable;
  * Keeps every media item in at most one album.
  *
  * - Forms and APIs that validate get a violation on the album media field.
- * - Code that saves an album without validating gets an exception.
+ * - Code that saves an album without validating gets an exception, except
+ *   for a revision revert, which always goes through.
  * - The media library opened from an album hides media other albums hold and
  *   media the album's widget already holds.
  * - The status report lists media still in several albums from before.
@@ -51,6 +52,21 @@ final class OneAlbumPerMediaHooks {
    * How many media items the status report names.
    */
   private const int REPORT_LIMIT = 20;
+
+  /**
+   * The revert forms of node revisions, which save without validating.
+   */
+  private const array REVERT_FORMS = [
+    'node_revision_revert_confirm',
+    'node_revision_revert_translation_confirm',
+  ];
+
+  /**
+   * IDs of the albums a revert form is about to save, as keys.
+   *
+   * @var array<string, true>
+   */
+  private static array $reverting = [];
 
   public function __construct(
     private readonly OneAlbumPerMedia $rule,
@@ -86,6 +102,12 @@ final class OneAlbumPerMediaHooks {
     if ($node->bundle() !== Album::BUNDLE) {
       return;
     }
+    if (!$node->isNew() && isset(self::$reverting[(string) $node->id()])) {
+      // A revert goes through even if it brings back media another album has
+      // taken since; the status report lists the media until it is resolved.
+      unset(self::$reverting[(string) $node->id()]);
+      return;
+    }
     $violations = $this->rule->violations($node, $node->getOriginal());
     if ($violations === []) {
       return;
@@ -102,6 +124,40 @@ final class OneAlbumPerMediaHooks {
       $node->isNew() ? '(new)' : $node->id(),
       implode('; ', $parts),
     ));
+  }
+
+  /**
+   * Implements hook_form_alter().
+   *
+   * Lets the node revision revert forms save an album against the rule.
+   *
+   * @param array<string, mixed> $form
+   *   The form.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   * @param string $form_id
+   *   The form ID.
+   */
+  #[Hook('form_alter')]
+  public function formAlter(array &$form, FormStateInterface $form_state, string $form_id): void {
+    if (in_array($form_id, self::REVERT_FORMS, TRUE)) {
+      array_unshift($form['#submit'], [self::class, 'allowRevert']);
+    }
+  }
+
+  /**
+   * Submit handler that runs before a revert form saves the revision.
+   *
+   * @param array<string, mixed> $form
+   *   The form.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   */
+  public static function allowRevert(array &$form, FormStateInterface $form_state): void {
+    $revision = $form_state->getBuildInfo()['args'][0] ?? NULL;
+    if ($revision instanceof NodeInterface && $revision->bundle() === Album::BUNDLE) {
+      self::$reverting[(string) $revision->id()] = TRUE;
+    }
   }
 
   /**

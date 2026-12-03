@@ -20,6 +20,10 @@ use Drupal\node\NodeInterface;
  * was in several albums before the rule existed does not block editing either
  * album; the status report lists it until it is resolved by hand.
  *
+ * Out of scope: the check reads the database without locking, so two saves at
+ * the same moment can both add the same media. The status report lists it.
+ * Reverting an album revision is let through on purpose, and is listed too.
+ *
  * @see \Drupal\elaintehtaat\Plugin\Validation\Constraint\OneAlbumPerMediaConstraint
  * @see \Drupal\elaintehtaat\Hook\OneAlbumPerMediaHooks
  */

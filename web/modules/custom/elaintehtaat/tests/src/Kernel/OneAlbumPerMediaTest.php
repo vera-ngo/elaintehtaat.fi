@@ -6,11 +6,14 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Extension\Requirement\RequirementSeverity;
+use Drupal\Core\Form\FormState;
 use Drupal\elaintehtaat\Album\AlbumLookup;
 use Drupal\elaintehtaat\Album\OneAlbumPerMedia;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\media_library\MediaLibraryState;
+use Drupal\node\Form\NodeRevisionRevertForm;
+use Drupal\node\NodeInterface;
 use Drupal\Tests\elaintehtaat\Traits\ContentModelTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\views\Views;
@@ -120,6 +123,34 @@ class OneAlbumPerMediaTest extends KernelTestBase {
       [(string) $media->id() => [(string) $first->id(), (string) $second->id()]],
       $this->container->get(OneAlbumPerMedia::class)->mediaInSeveralAlbums(),
     );
+  }
+
+  /**
+   * Reverting an album goes through even if another album took its media.
+   */
+  public function testRevertGoesThrough(): void {
+    $media = $this->createImageMedia();
+    $keep = $this->createImageMedia('Kept');
+    $first = $this->createAlbum(['title' => 'First', 'field_album_media' => [$media, $keep]]);
+    $old_revision_id = $first->getRevisionId();
+    $first->setNewRevision();
+    $first->set('field_album_media', [$keep])->save();
+    $second = $this->createAlbum(['title' => 'Second', 'field_album_media' => [$media]]);
+
+    $revision = $this->container->get('entity_type.manager')->getStorage('node')->loadRevision($old_revision_id);
+    $this->assertInstanceOf(NodeInterface::class, $revision);
+    $form_state = (new FormState())->addBuildInfo('args', [$revision]);
+    $this->container->get('form_builder')->submitForm(NodeRevisionRevertForm::class, $form_state);
+    $this->assertSame([], $form_state->getErrors());
+
+    $this->assertSame(
+      [(string) $media->id() => [(string) $first->id(), (string) $second->id()]],
+      $this->container->get(OneAlbumPerMedia::class)->mediaInSeveralAlbums(),
+    );
+    // The exemption is for that one save: saving without validating is
+    // blocked again.
+    $this->expectException(EntityStorageException::class);
+    $this->createAlbum(['title' => 'Third', 'field_album_media' => [$media]]);
   }
 
   /**
