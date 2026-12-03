@@ -16,6 +16,7 @@ use Drupal\Core\Url;
 use Drupal\elaintehtaat\Album\OneAlbumPerMedia;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Plugin\Validation\Constraint\OneAlbumPerMediaConstraint;
+use Drupal\elaintehtaat\Plugin\Validation\Constraint\PublishedAlbumHasMediaConstraint;
 use Drupal\media_library\MediaLibraryState;
 use Drupal\node\NodeInterface;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
@@ -31,6 +32,9 @@ use Drupal\views\ViewExecutable;
  * - The media library opened from an album hides media other albums hold and
  *   media the album's widget already holds.
  * - The status report lists media still in several albums from before.
+ *
+ * It also attaches the rule that a published album holds media, which lives
+ * on the same field.
  *
  * @see \Drupal\elaintehtaat\Album\OneAlbumPerMedia
  */
@@ -91,6 +95,7 @@ final class OneAlbumPerMediaHooks {
     $field = $fields[OneAlbumPerMedia::FIELD] ?? NULL;
     if ($field instanceof FieldConfigInterface) {
       $field->addConstraint(OneAlbumPerMediaConstraint::PLUGIN_ID);
+      $field->addConstraint(PublishedAlbumHasMediaConstraint::PLUGIN_ID);
     }
   }
 
