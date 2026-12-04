@@ -1,0 +1,33 @@
+uuid: 0ce759e6-255e-47b2-a2d1-0afcca741d62
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_publisher
+    - node.type.album
+    - taxonomy.vocabulary.publisher
+  content:
+    - 'taxonomy_term:publisher:6f135746-04bc-4368-b0df-fed29aed25b4'
+id: node.album.field_publisher
+field_name: field_publisher
+entity_type: node
+bundle: album
+label: Publisher
+description: 'Organisation that published the album. Its media are credited to it unless they name a publisher of their own.'
+required: false
+translatable: false
+default_value:
+  -
+    target_uuid: 6f135746-04bc-4368-b0df-fed29aed25b4
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      publisher: publisher
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

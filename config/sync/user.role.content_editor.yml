@@ -7,6 +7,7 @@ dependencies:
     - node.type.album
     - node.type.project
     - taxonomy.vocabulary.licence
+    - taxonomy.vocabulary.publisher
     - taxonomy.vocabulary.species
     - taxonomy.vocabulary.use
   module:
@@ -46,6 +47,7 @@ permissions:
   - 'create media'
   - 'create project content'
   - 'create terms in licence'
+  - 'create terms in publisher'
   - 'create terms in species'
   - 'create terms in use'
   - 'delete any album content'
@@ -59,6 +61,7 @@ permissions:
   - 'delete own image media'
   - 'delete own project content'
   - 'delete terms in licence'
+  - 'delete terms in publisher'
   - 'delete terms in species'
   - 'delete terms in use'
   - 'edit any album content'
@@ -69,6 +72,7 @@ permissions:
   - 'edit own image media'
   - 'edit own project content'
   - 'edit terms in licence'
+  - 'edit terms in publisher'
   - 'edit terms in species'
   - 'edit terms in use'
   - 'publish auto-saves'
@@ -77,6 +81,7 @@ permissions:
   - 'revert any image media revisions'
   - 'revert project revisions'
   - 'revert term revisions in licence'
+  - 'revert term revisions in publisher'
   - 'revert term revisions in species'
   - 'revert term revisions in use'
   - 'translate album node'
@@ -99,6 +104,7 @@ permissions:
   - 'view own unpublished media'
   - 'view project revisions'
   - 'view term revisions in licence'
+  - 'view term revisions in publisher'
   - 'view term revisions in species'
   - 'view term revisions in use'
   - 'view the administration theme'

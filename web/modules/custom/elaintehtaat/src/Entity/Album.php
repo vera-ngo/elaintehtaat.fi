@@ -51,6 +51,20 @@ class Album extends Node {
   }
 
   /**
+   * The organisation that published the album, if any.
+   *
+   * Media of the album that name no publisher of their own are credited to it.
+   */
+  public function getPublisher(): ?Publisher {
+    if (!$this->hasField('field_publisher')) {
+      return NULL;
+    }
+    $publisher = $this->get('field_publisher')->entity;
+
+    return $publisher instanceof Publisher ? $publisher : NULL;
+  }
+
+  /**
    * The species the album documents.
    *
    * @return list<\Drupal\taxonomy\TermInterface>

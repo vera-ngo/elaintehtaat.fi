@@ -8,6 +8,7 @@ dependencies:
     - field.field.node.album.field_description
     - field.field.node.album.field_license
     - field.field.node.album.field_project
+    - field.field.node.album.field_publisher
     - field.field.node.album.field_species
     - field.field.node.album.field_use
     - node.type.album
@@ -66,6 +67,12 @@ content:
       match_limit: 10
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  field_publisher:
+    type: options_select
+    weight: 7
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_species:
     type: entity_reference_autocomplete

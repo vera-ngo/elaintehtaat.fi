@@ -12,8 +12,8 @@ use Drupal\media\Entity\Media;
 /**
  * Base of the bundle classes of the media that albums hold.
  *
- * Images and videos carry the same credit fields: a caption, a date, an author
- * and a licence.
+ * Images and videos carry the same credit fields: a caption, a date, an
+ * author, a publisher and a licence.
  *
  * @see \Drupal\elaintehtaat\Hook\BundleClassHooks
  */
@@ -86,6 +86,22 @@ abstract class AlbumMedia extends Media {
    */
   public function getAuthor(): string {
     return $this->hasField('field_author') ? (string) ($this->get('field_author')->value ?? '') : '';
+  }
+
+  /**
+   * The organisation that published the media, if it names one of its own.
+   *
+   * Most media name none and are credited to the album's publisher.
+   *
+   * @see \Drupal\elaintehtaat\Entity\Album::getPublisher()
+   */
+  public function getPublisher(): ?Publisher {
+    if (!$this->hasField('field_publisher')) {
+      return NULL;
+    }
+    $publisher = $this->get('field_publisher')->entity;
+
+    return $publisher instanceof Publisher ? $publisher : NULL;
   }
 
   /**

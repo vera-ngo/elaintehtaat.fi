@@ -32,6 +32,7 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
   public function testCardHoldsAlbumMetadata(): void {
     $project = $this->createProject(['title' => 'Pig farms 2022']);
     $licence = $this->createLicence();
+    $publisher = $this->createPublisher('Vera', 'https://vera.example/');
     $pig = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
     $cow = $this->createTerm(self::SPECIES_VOCABULARY, 'Cow');
     $meat = $this->createTerm(self::USE_VOCABULARY, 'Meat production');
@@ -39,6 +40,7 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
       'field_project' => $project,
       'field_date' => '2022-05-14',
       'field_license' => $licence,
+      'field_publisher' => $publisher,
       'field_species' => [$pig, $cow],
       'field_use' => [$meat],
     ]);
@@ -74,6 +76,10 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
           ['text' => '2022'],
         ],
         'separator' => ' · ',
+      ],
+      [
+        'label' => 'Publisher',
+        'items' => [['text' => 'Vera', 'url' => 'https://vera.example/']],
       ],
       [
         'label' => 'License',
@@ -118,6 +124,17 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
     $this->assertContains('node:' . $project->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $licence->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $species->id(), $build['#cache']['tags']);
+  }
+
+  /**
+   * A publisher without a website is plain text.
+   */
+  public function testPublisherWithoutLink(): void {
+    $album = $this->createAlbum(['field_publisher' => $this->createPublisher()]);
+
+    $this->assertSame([
+      ['label' => 'Publisher', 'items' => [['text' => 'Vera']]],
+    ], $this->card($album)['#props']['rows']);
   }
 
   /**

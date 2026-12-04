@@ -8,6 +8,7 @@ dependencies:
     - field.field.media.video.field_date
     - field.field.media.video.field_licence
     - field.field.media.video.field_media_bunny_stream
+    - field.field.media.video.field_publisher
     - media.type.video
   module:
     - bunny_stream
@@ -67,6 +68,7 @@ content:
     region: content
 hidden:
   created: true
+  field_publisher: true
   langcode: true
   name: true
   search_api_excerpt: true

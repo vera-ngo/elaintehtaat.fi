@@ -1,0 +1,49 @@
+uuid: 2b9ea1a3-8f6a-409e-a664-c34be1167e74
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.publisher.field_publisher_link
+    - taxonomy.vocabulary.publisher
+  module:
+    - link
+    - text
+id: taxonomy_term.publisher.default
+targetEntityType: taxonomy_term
+bundle: publisher
+mode: default
+content:
+  description:
+    type: text_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_publisher_link:
+    type: link_default
+    weight: 1
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  name:
+    type: string_textfield
+    weight: -5
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 100
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+hidden:
+  langcode: true
+  path: true

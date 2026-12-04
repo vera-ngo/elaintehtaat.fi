@@ -167,6 +167,98 @@ function elaintehtaat_deploy_delete_uncredited_flickr_images(array &$sandbox): s
 }
 
 /**
+ * Credit all albums to the default publisher, Vera.
+ */
+function elaintehtaat_deploy_media_publisher(array &$sandbox): string {
+  // Albums without a publisher get Vera; their media name none of their own
+  // and so are credited to it. Vera was entered as the author of the media it
+  // published anonymously; those authors are cleared, as Vera is the publisher
+  // and not the author.
+  // The album publisher field names this term as its default value.
+  $uuid = '6f135746-04bc-4368-b0df-fed29aed25b4';
+  $name = 'Vera';
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $storages = [
+    'albums' => $entity_type_manager->getStorage('node'),
+    'media' => $entity_type_manager->getStorage('media'),
+  ];
+
+  if (!isset($sandbox['queue'])) {
+    $term_storage = $entity_type_manager->getStorage('taxonomy_term');
+    $terms = $term_storage->loadByProperties(['uuid' => $uuid]);
+    $publisher = reset($terms);
+    if (!$publisher) {
+      $publisher = $term_storage->create([
+        'uuid' => $uuid,
+        'vid' => 'publisher',
+        'name' => $name,
+      ]);
+      $publisher->save();
+    }
+
+    $sandbox['publisher'] = (int) $publisher->id();
+    $sandbox['queue'] = [
+      'albums' => array_values($storages['albums']->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('type', 'album')
+        ->notExists('field_publisher')
+        ->sort('nid')
+        ->execute()),
+      // The author field is case-insensitive; surrounding spaces are left for
+      // the check below.
+      'media' => array_values($storages['media']->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('bundle', ['image', 'video'], 'IN')
+        ->condition('field_author', '%' . $name . '%', 'LIKE')
+        ->sort('mid')
+        ->execute()),
+    ];
+    $sandbox['total'] = count($sandbox['queue']['albums']) + count($sandbox['queue']['media']);
+    $sandbox['done'] = 0;
+    $sandbox['counts'] = ['albums' => 0, 'authors' => 0];
+  }
+
+  foreach ($sandbox['queue'] as $type => $ids) {
+    if (!$ids) {
+      continue;
+    }
+    $batch = array_splice($sandbox['queue'][$type], 0, 50);
+    /** @var \Drupal\Core\Entity\ContentEntityInterface&\Drupal\Core\Entity\SynchronizableInterface $entity */
+    foreach ($storages[$type]->loadMultiple($batch) as $entity) {
+      if ($type === 'albums') {
+        $entity->set('field_publisher', $sandbox['publisher']);
+        $sandbox['counts']['albums']++;
+      }
+      elseif (mb_strtolower(trim((string) $entity->get('field_author')->value)) === mb_strtolower($name)) {
+        $entity->set('field_author', NULL);
+        $sandbox['counts']['authors']++;
+      }
+      else {
+        continue;
+      }
+      // Leave the changed time and the revisions be: no one edited these.
+      $entity->setSyncing(TRUE);
+      $entity->save();
+    }
+
+    $sandbox['done'] += count($batch);
+    break;
+  }
+
+  $sandbox['#finished'] = $sandbox['total'] ? $sandbox['done'] / $sandbox['total'] : 1;
+  if ($sandbox['#finished'] < 1) {
+    return '';
+  }
+
+  return sprintf(
+    'Credited %d albums to %s; cleared %d media authors that named it.',
+    $sandbox['counts']['albums'],
+    $name,
+    $sandbox['counts']['authors'],
+  );
+}
+
+/**
  * Creates the path aliases that do not exist yet.
  *
  * @param array<string, array<string, string>> $aliases

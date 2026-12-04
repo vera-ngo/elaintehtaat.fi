@@ -40,6 +40,9 @@ msgstr "Albumi"
 msgid "Photographer"
 msgstr "Kuvaaja"
 
+msgid "Publisher"
+msgstr "Julkaisija"
+
 msgid "Captured"
 msgstr "Kuvattu"
 
@@ -70,11 +73,8 @@ msgstr "Edellinen"
 msgid "Next"
 msgstr "Seuraava"
 
-msgid "Photo: @organisation"
-msgstr "Kuva: @organisation"
-
-msgid "Photo: @author / @organisation"
-msgstr "Kuva: @author / @organisation"
+msgid "Photo: @credit"
+msgstr "Kuva: @credit"
 
 msgid "Video"
 msgstr "Video"
@@ -82,11 +82,8 @@ msgstr "Video"
 msgid "Filmed by"
 msgstr "Kuvaaja"
 
-msgid "Video: @organisation"
-msgstr "Video: @organisation"
-
-msgid "Video: @author / @organisation"
-msgstr "Video: @author / @organisation"
+msgid "Video: @credit"
+msgstr "Video: @credit"
 
 msgid "No separate caption. Part of the album <a href=\"@album_url\">@album_title</a>, see the album for details."
 msgstr "Ei omaa kuvatekstiä. Lisätiedot löytyvät albumin <a href=\"@album_url\">@album_title</a> kuvauksesta."
@@ -106,8 +103,8 @@ msgstr "Projekti"
 msgid "Metadata card"
 msgstr "Metatietokortti"
 
-msgid "The date, species, use, project and licence of the album, as one card."
-msgstr "Albumin kuvausaika, laji, tuotantosuunta, projekti ja lisenssi yhtenä korttina."
+msgid "The date, species, use, project, publisher and licence of the album, as one card."
+msgstr "Albumin kuvausaika, laji, tuotantosuunta, projekti, julkaisija ja lisenssi yhtenä korttina."
 
 msgctxt "Album metadata"
 msgid "Date"
