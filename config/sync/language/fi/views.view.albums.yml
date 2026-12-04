@@ -1,9 +1,9 @@
 label: Albumit
-description: 'Tuoreimmat albumit'
+description: 'Uusimmat albumit'
 display:
   default:
     display_options:
-      title: 'Tuoreimmat albumit'
+      title: 'Uusimmat albumit'
   block_1:
     display_options:
       block_description: Albumit

@@ -23,8 +23,8 @@ msgstr[1] "@count albumia"
 
 msgid "media item"
 msgid_plural "media"
-msgstr[0] "mediatiedosto"
-msgstr[1] "mediaa"
+msgstr[0] "kuva tai video"
+msgstr[1] "kuvaa ja videota"
 
 msgid "project"
 msgid_plural "projects"
@@ -47,10 +47,10 @@ msgid "License"
 msgstr "Lisenssi"
 
 msgid "Required attribution"
-msgstr "Vaadittu maininta"
+msgstr "Vaadittava lähdemerkintä"
 
 msgid "Copy attribution"
-msgstr "Kopioi maininta"
+msgstr "Kopioi lähdemerkintä"
 
 msgid "Copied"
 msgstr "Kopioitu"
@@ -89,7 +89,7 @@ msgid "Video: @author / @organisation"
 msgstr "Video: @author / @organisation"
 
 msgid "No separate caption. Part of the album <a href=\"@album_url\">@album_title</a>, see the album for details."
-msgstr "Ei erillistä kuvatekstiä. Osa albumia <a href=\"@album_url\">@album_title</a>, katso albumin kuvaus."
+msgstr "Ei omaa kuvatekstiä. Lisätiedot löytyvät albumin <a href=\"@album_url\">@album_title</a> kuvauksesta."
 
 msgid "Date"
 msgstr "Päivämäärä"
@@ -107,4 +107,33 @@ msgid "Metadata card"
 msgstr "Metatietokortti"
 
 msgid "The date, species, use, project and licence of the album, as one card."
-msgstr "Albumin päivämäärä, laji, käyttö, projekti ja lisenssi yhtenä korttina."
+msgstr "Albumin kuvausaika, laji, tuotantosuunta, projekti ja lisenssi yhtenä korttina."
+
+msgctxt "Album metadata"
+msgid "Date"
+msgstr "Kuvausaika"
+
+msgctxt "Album metadata"
+msgid "Use"
+msgstr "Tuotantosuunta"
+
+msgid "Edit @label"
+msgstr "Muokkaa: @label"
+
+msgid "Cover"
+msgstr "Kansikuva"
+
+msgid "The media item an album is represented by (its first published item), or a project (the cover of its newest album)."
+msgstr "Albumia edustava kuva tai video (sen ensimmäinen julkaistu), tai projektin kohdalla sen uusimman albumin kansikuva."
+
+msgid "The album the media item of a media page is shown in."
+msgstr "Albumi, jossa mediasivun kuva tai video näytetään."
+
+msgid "Album data"
+msgstr "Albumin tiedot"
+
+msgid "Lets media items be indexed by the fields of the published albums holding them."
+msgstr "Mahdollistaa kuvien ja videoiden indeksoinnin niitä sisältävien julkaistujen albumien kenttien perusteella."
+
+msgid "The published albums this media item belongs to."
+msgstr "Julkaistut albumit, joihin tämä kuva tai video kuuluu."

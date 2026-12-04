@@ -66,7 +66,7 @@
             <dt>{{ 'Captured'|t }}</dt>
             <dd>{{ date }}</dd>
           {% endif %}
-          {% for row in [{label: 'Species'|t, items: species}, {label: 'Use'|t, items: use}] %}
+          {% for row in [{label: 'Species'|t, items: species}, {label: 'Use'|t({}, {'context': 'Album metadata'}), items: use}] %}
             {% if row.items %}
               <dt>{{ row.label }}</dt>
               <dd>

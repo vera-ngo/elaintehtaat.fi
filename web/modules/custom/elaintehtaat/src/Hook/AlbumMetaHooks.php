@@ -140,7 +140,7 @@ final class AlbumMetaHooks {
     $date = $album->getDate();
     if ($date !== NULL) {
       $rows[] = [
-        'label' => (string) $this->t('Date'),
+        'label' => (string) $this->t('Date', [], ['context' => 'Album metadata']),
         'items' => [['text' => $this->dateFormatter->format($date->getTimestamp(), self::DATE_FORMAT)]],
       ];
     }
@@ -156,7 +156,7 @@ final class AlbumMetaHooks {
     $use = $this->termItems($album->getUse(), self::USE_FACET, $cache);
     if ($use !== []) {
       $rows[] = [
-        'label' => (string) $this->t('Use'),
+        'label' => (string) $this->t('Use', [], ['context' => 'Album metadata']),
         'items' => $use,
       ];
     }
