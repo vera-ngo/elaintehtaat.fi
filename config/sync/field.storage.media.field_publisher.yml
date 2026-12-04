@@ -1,0 +1,20 @@
+uuid: 7a9ff723-6ca4-40e5-a340-3bf5c4b6526b
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+    - taxonomy
+id: media.field_publisher
+field_name: field_publisher
+entity_type: media
+type: entity_reference
+settings:
+  target_type: taxonomy_term
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

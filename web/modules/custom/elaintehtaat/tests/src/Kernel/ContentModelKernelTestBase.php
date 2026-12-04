@@ -14,6 +14,7 @@ use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
 use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Entity\Video;
 use Drupal\elaintehtaat\Hook\MediaTileHooks;
 use Drupal\elaintehtaat\Plugin\search_api\processor\AlbumData;
@@ -42,6 +43,7 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  * @see \Drupal\elaintehtaat\Entity\Image
  * @see \Drupal\elaintehtaat\Entity\Licence
  * @see \Drupal\elaintehtaat\Entity\Project
+ * @see \Drupal\elaintehtaat\Entity\Publisher
  * @see \Drupal\elaintehtaat\Entity\Video
  */
 abstract class ContentModelKernelTestBase extends KernelTestBase {
@@ -127,10 +129,13 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
 
     Vocabulary::create(['vid' => Licence::BUNDLE, 'name' => 'Licence'])->save();
     $this->createField('taxonomy_term', Licence::BUNDLE, 'field_licence_link', 'link');
+    Vocabulary::create(['vid' => Publisher::BUNDLE, 'name' => 'Publisher'])->save();
+    $this->createField('taxonomy_term', Publisher::BUNDLE, 'field_publisher_link', 'link');
     Vocabulary::create(['vid' => self::SPECIES_VOCABULARY, 'name' => 'Species'])->save();
     Vocabulary::create(['vid' => self::USE_VOCABULARY, 'name' => 'Use'])->save();
 
     $this->createField('node', Album::BUNDLE, 'field_license', 'entity_reference', ['target_type' => 'taxonomy_term']);
+    $this->createField('node', Album::BUNDLE, 'field_publisher', 'entity_reference', ['target_type' => 'taxonomy_term']);
     $this->createField('node', Album::BUNDLE, 'field_species', 'entity_reference', ['target_type' => 'taxonomy_term'], FieldStorageConfig::CARDINALITY_UNLIMITED);
     $this->createField('node', Album::BUNDLE, 'field_use', 'entity_reference', ['target_type' => 'taxonomy_term'], FieldStorageConfig::CARDINALITY_UNLIMITED);
 
@@ -139,6 +144,8 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
     $this->createField('media', Image::BUNDLE, 'field_author', 'string');
     $this->createField('media', Image::BUNDLE, 'field_licence', 'entity_reference', ['target_type' => 'taxonomy_term']);
     $this->createField('media', Video::BUNDLE, 'field_author', 'string', storage_exists: TRUE);
+    $this->createField('media', Image::BUNDLE, 'field_publisher', 'entity_reference', ['target_type' => 'taxonomy_term']);
+    $this->createField('media', Video::BUNDLE, 'field_publisher', 'entity_reference', storage_exists: TRUE);
   }
 
   /**
@@ -270,6 +277,20 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
     $licence->save();
     $this->assertInstanceOf(Licence::class, $licence);
     return $licence;
+  }
+
+  /**
+   * Creates a publisher term, with a link to its website if one is given.
+   */
+  protected function createPublisher(string $name = Publisher::DEFAULT_NAME, ?string $uri = NULL): Publisher {
+    $publisher = Term::create([
+      'vid' => Publisher::BUNDLE,
+      'name' => $name,
+      'field_publisher_link' => $uri === NULL ? [] : ['uri' => $uri],
+    ]);
+    $publisher->save();
+    $this->assertInstanceOf(Publisher::class, $publisher);
+    return $publisher;
   }
 
   /**

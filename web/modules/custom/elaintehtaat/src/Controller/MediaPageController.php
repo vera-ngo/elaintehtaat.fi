@@ -21,6 +21,7 @@ use Drupal\Core\Field\FieldItemInterface;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\AlbumMedia;
 use Drupal\elaintehtaat\Entity\Image;
+use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Entity\Video;
 use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
 use Drupal\elaintehtaat\Language\FallbackLanguage;
@@ -49,11 +50,6 @@ final class MediaPageController implements ContainerInjectionInterface {
    * Image style used for the album thumbnail in the sidebar.
    */
   public const string THUMBNAIL_STYLE = 'thumbnail';
-
-  /**
-   * Name shown in the attribution line.
-   */
-  public const string ORGANISATION = 'Eläintehtaat';
 
   public function __construct(
     private readonly EntityRepositoryInterface $entityRepository,
@@ -141,16 +137,29 @@ final class MediaPageController implements ContainerInjectionInterface {
     $date = $taken === NULL ? '' : $this->dateFormatter->format($taken->getTimestamp(), 'custom', 'j.n.Y');
 
     $author = $media->getAuthor();
-    $args = ['@author' => $author, '@organisation' => self::ORGANISATION];
+    $publisher_name = '';
+    $publisher_url = '';
+    // Media without a publisher of its own is the album's.
+    $publisher = $media->getPublisher() ?? $album->getPublisher();
+    if ($publisher !== NULL) {
+      $publisher = $this->translated($publisher);
+      $cache->addCacheableDependency($publisher);
+      $publisher_name = (string) $publisher->label();
+      $publisher_url = $publisher->getUrl()?->toString() ?? '';
+    }
+    // The author, if known, then the publisher, which media is credited to
+    // even when neither it nor the album names one.
+    $credited = $publisher_name === '' ? Publisher::DEFAULT_NAME : $publisher_name;
+    $args = ['@credit' => $author === '' ? $credited : $author . ' / ' . $credited];
     if ($media instanceof Video) {
       $type_label = $this->t('Video');
       $author_label = $this->t('Filmed by');
-      $attribution = $author === '' ? $this->t('Video: @organisation', $args) : $this->t('Video: @author / @organisation', $args);
+      $attribution = $this->t('Video: @credit', $args);
     }
     else {
       $type_label = $this->t('Photograph');
       $author_label = $this->t('Photographer');
-      $attribution = $author === '' ? $this->t('Photo: @organisation', $args) : $this->t('Photo: @author / @organisation', $args);
+      $attribution = $this->t('Photo: @credit', $args);
     }
 
     $licence_name = '';
@@ -193,6 +202,8 @@ final class MediaPageController implements ContainerInjectionInterface {
         'use' => $this->termItems($album->getUse(), AlbumMetaHooks::USE_FACET, $cache),
         'author' => $author,
         'author_label' => (string) $author_label,
+        'publisher' => $publisher_name,
+        'publisher_url' => $publisher_url,
         'licence_name' => $licence_name,
         'licence_url' => $licence_url,
         'attribution' => (string) $attribution,

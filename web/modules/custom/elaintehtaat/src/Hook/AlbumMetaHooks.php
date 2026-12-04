@@ -18,11 +18,11 @@ use Drupal\node\NodeInterface;
 /**
  * Gathers the metadata of an album onto a card of its own.
  *
- * The date, species, use, project and licence of an album are small facts that
- * read as a block rather than as separate fields, so they are taken off the
- * album page as fields and put back as one card between the description and
- * the media grid. The card is a display extra field, so where it sits stays a
- * matter of the view display.
+ * The date, species, use, project, publisher and licence of an album are small
+ * facts that read as a block rather than as separate fields, so they are taken
+ * off the album page as fields and put back as one card between the
+ * description and the media grid. The card is a display extra field, so where
+ * it sits stays a matter of the view display.
  *
  * The reference design has a location and a photographer on the card as well;
  * neither has a field on the album yet.
@@ -86,7 +86,7 @@ final class AlbumMetaHooks {
           'display' => [
             self::EXTRA_FIELD => [
               'label' => $this->t('Metadata card'),
-              'description' => $this->t('The date, species, use, project and licence of the album, as one card.'),
+              'description' => $this->t('The date, species, use, project, publisher and licence of the album, as one card.'),
               // Between the description and the media grid.
               'weight' => 102,
               'visible' => TRUE,
@@ -178,6 +178,20 @@ final class AlbumMetaHooks {
         'label' => (string) $this->t('Project'),
         'items' => $items,
         'separator' => ' · ',
+      ];
+    }
+
+    $publisher = $album->getPublisher();
+    if ($publisher !== NULL) {
+      $publisher = $this->translated($publisher, $cache);
+      $item = ['text' => (string) $publisher->label()];
+      $url = $publisher->getUrl();
+      if ($url !== NULL) {
+        $item['url'] = $url->toString();
+      }
+      $rows[] = [
+        'label' => (string) $this->t('Publisher'),
+        'items' => [$item],
       ];
     }
 

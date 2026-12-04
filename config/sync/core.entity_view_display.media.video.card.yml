@@ -4,6 +4,12 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.media.card
+    - field.field.media.video.field_author
+    - field.field.media.video.field_caption
+    - field.field.media.video.field_date
+    - field.field.media.video.field_licence
+    - field.field.media.video.field_media_bunny_stream
+    - field.field.media.video.field_publisher
     - media.type.video
     - responsive_image.styles.media_tile
   module:
@@ -31,6 +37,7 @@ hidden:
   field_date: true
   field_licence: true
   field_media_bunny_stream: true
+  field_publisher: true
   langcode: true
   name: true
   search_api_excerpt: true

@@ -1,0 +1,11 @@
+uuid: 5b757e95-2509-4b07-ac5c-d4f74a169315
+langcode: en
+status: true
+dependencies:
+  config:
+    - taxonomy.vocabulary.publisher
+id: taxonomy_term.publisher
+target_entity_type_id: taxonomy_term
+target_bundle: publisher
+default_langcode: site_default
+language_alterable: false

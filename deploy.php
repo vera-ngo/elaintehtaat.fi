@@ -291,6 +291,28 @@ task('drush:deploy', function () {
   run('{{bin/drush}} deploy -y');
 });
 
+// The custom module and theme ship their own .po files, which drush deploy
+// leaves alone. Import them outright: locale's update check does not reliably
+// see new strings in projects without a version. Translations customized in
+// the UI are kept.
+set('translation_files', [
+  'fi' => [
+    'web/modules/custom/elaintehtaat/translations/elaintehtaat.fi.po',
+    'web/themes/custom/elaintehtaat_theme/translations/elaintehtaat_theme.fi.po',
+  ],
+]);
+
+desc('Imports the interface translations of the custom module and theme');
+task('drush:locale_import', function () {
+  foreach (get('translation_files') as $langcode => $files) {
+    foreach ($files as $file) {
+      run("{{bin/drush}} locale:import $langcode {{release_path}}/$file --type=not-customized --override=not-customized");
+    }
+  }
+  // Pages rendered before the import still hold the old strings.
+  run('{{bin/drush}} cache:rebuild');
+});
+
 desc('Deploys the site');
 task('deploy', [
   'deploy:info',
@@ -305,6 +327,7 @@ task('deploy', [
   'drush:backup',
   'drush:maint:on',
   'drush:deploy',
+  'drush:locale_import',
   'deploy:symlink',
   'drush:maint:off',
   'deploy:unlock',

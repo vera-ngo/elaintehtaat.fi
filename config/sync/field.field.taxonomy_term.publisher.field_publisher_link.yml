@@ -1,0 +1,23 @@
+uuid: 6338bbc1-1f94-4709-8586-37c3b0cf9ae3
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_publisher_link
+    - taxonomy.vocabulary.publisher
+  module:
+    - link
+id: taxonomy_term.publisher.field_publisher_link
+field_name: field_publisher_link
+entity_type: taxonomy_term
+bundle: publisher
+label: 'Publisher link'
+description: "Link to the publisher's website"
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 16
+field_type: link
