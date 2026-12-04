@@ -58,8 +58,6 @@ module:
   update: 0
   user: 0
   views_ui: 0
-  workspaces: 0
-  workspaces_ui: 0
   menu_admin_per_menu: 1
   pathauto: 1
   content_translation: 10
