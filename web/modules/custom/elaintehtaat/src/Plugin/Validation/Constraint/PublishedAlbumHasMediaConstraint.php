@@ -13,9 +13,11 @@ use Symfony\Component\Validator\Constraint as SymfonyConstraint;
  * A published album holds at least one media item.
  *
  * An unpublished album may be empty, so that it can be saved as a draft and
- * filled later. Added to the album media field by PublishedAlbumHooks.
+ * filled later. The album media field is shared by all translations, so
+ * it must hold media while any translation is published. Added to the field
+ * by OneAlbumPerMediaHooks.
  *
- * @see \Drupal\elaintehtaat\Hook\PublishedAlbumHooks
+ * @see \Drupal\elaintehtaat\Hook\OneAlbumPerMediaHooks::entityBundleFieldInfoAlter()
  */
 #[Constraint(
   id: self::PLUGIN_ID,
@@ -31,7 +33,7 @@ final class PublishedAlbumHasMediaConstraint extends SymfonyConstraint {
   #[HasNamedArguments]
   public function __construct(
     mixed $options = NULL,
-    public string $message = 'An album needs at least one media item before it can be published. Add media, or save the album unpublished.',
+    public string $message = 'An album needs at least one media item while it is published in any language. Add media, or unpublish the album in every language.',
     ?array $groups = NULL,
     mixed $payload = NULL,
   ) {

@@ -7,6 +7,7 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 use Drupal\elaintehtaat\Album\OneAlbumPerMedia;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Plugin\Validation\Constraint\PublishedAlbumHasMediaConstraint;
+use Drupal\language\Entity\ConfigurableLanguage;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -14,11 +15,25 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * Tests that only an album holding media can be published.
  *
  * @see \Drupal\elaintehtaat\Plugin\Validation\Constraint\PublishedAlbumHasMediaConstraint
- * @see \Drupal\elaintehtaat\Hook\PublishedAlbumHooks
+ * @see \Drupal\elaintehtaat\Hook\OneAlbumPerMediaHooks::entityBundleFieldInfoAlter()
  */
 #[Group('elaintehtaat')]
 #[RunTestsInSeparateProcesses]
 class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['language'];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installConfig(['language']);
+    ConfigurableLanguage::createFromLangcode('sv')->save();
+  }
 
   /**
    * An unpublished album may be empty.
@@ -68,6 +83,38 @@ class PublishedAlbumHasMediaTest extends ContentModelKernelTestBase {
 
     $album->setUnpublished();
     $this->assertFalse($this->isRefused($album));
+  }
+
+  /**
+   * An unpublished original cannot be emptied while a translation is published.
+   *
+   * The media field is shared by all translations.
+   */
+  public function testEmptyingDraftWithPublishedTranslation(): void {
+    $album = $this->createAlbum(['status' => FALSE, 'field_album_media' => [$this->createImageMedia()]]);
+    $translation = $album->addTranslation('sv', ['title' => 'Rävfarm']);
+    $translation->save();
+
+    $album->set(OneAlbumPerMedia::FIELD, []);
+    $this->assertTrue($this->isRefused($album));
+
+    $translation->setUnpublished();
+    $this->assertFalse($this->isRefused($album));
+  }
+
+  /**
+   * An empty draft cannot get a published translation.
+   */
+  public function testPublishedTranslationOfEmptyDraft(): void {
+    $album = $this->newAlbum(['status' => FALSE]);
+    $album->save();
+
+    $translation = $album->addTranslation('sv', ['title' => 'Rävfarm', 'status' => FALSE]);
+    $this->assertFalse($this->isRefused($translation));
+
+    $translation->setPublished();
+    $this->assertTrue($this->isRefused($translation));
+    $this->assertTrue($this->isRefused($album));
   }
 
   /**
