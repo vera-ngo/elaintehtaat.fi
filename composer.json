@@ -25,7 +25,7 @@
     ],
     "require": {
         "composer/installers": "^2.3",
-        "drupal/bunny_stream": "2.0.x-dev@dev",
+        "drupal/bunny_stream": "dev-uploader-api#099f1987fb8bae68b35d12b5cf4f878626ae4394",
         "drupal/canvas": "^1.11",
         "drupal/canvas_translate": "^1.0@alpha",
         "drupal/core-composer-scaffold": "^11.4",

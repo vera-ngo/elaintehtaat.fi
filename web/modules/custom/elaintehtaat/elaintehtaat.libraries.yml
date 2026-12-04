@@ -1,0 +1,14 @@
+# The drop zone on the album form. Videos also need bunny_stream/uploader,
+# which the form attaches only when videos can be uploaded.
+album_upload:
+  js:
+    js/album-upload.js: {}
+  css:
+    component:
+      css/album-upload.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/jquery
+    - core/once
+    - core/drupal.ajax

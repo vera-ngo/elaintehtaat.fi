@@ -1,0 +1,81 @@
+/**
+ * @file
+ * The drop zone for images and videos on the album form.
+ */
+
+.album-upload {
+  margin-block: 1rem 2rem;
+}
+
+.album-upload__zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.5rem;
+  cursor: pointer;
+  text-align: center;
+  border: 2px dashed currentColor;
+  border-radius: 0.5rem;
+  opacity: 0.85;
+}
+
+.album-upload__zone:hover,
+.album-upload--dragover .album-upload__zone,
+.album-upload__input:focus-visible + .album-upload__zone,
+.album-upload:focus-within .album-upload__zone {
+  opacity: 1;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.album-upload__title {
+  font-weight: bold;
+}
+
+.album-upload__description {
+  font-size: 0.875em;
+}
+
+.album-upload__status:not(:empty) {
+  margin-block: 0.75rem;
+}
+
+/* Admin themes give buttons a display of their own. */
+.album-upload__retry[hidden] {
+  display: none;
+}
+
+.album-upload__files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album-upload__file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding-block: 0.375rem;
+  border-block-end: 1px solid rgb(0 0 0 / 0.1);
+}
+
+.album-upload__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.album-upload__file progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 0.375rem;
+}
+
+.album-upload__file--failed .album-upload__state {
+  color: #d72222;
+}
+
+.album-upload__file--added .album-upload__state {
+  color: #2a7a2a;
+}
