@@ -6,6 +6,18 @@ services:
 
   Drupal\elaintehtaat\Album\OneAlbumPerMedia: ~
 
+  Drupal\elaintehtaat\Album\AlbumUploads: ~
+
+  # The handlers are typed by their interface, so tests can replace one.
+  Drupal\elaintehtaat\Album\AlbumUploadHandlers:
+    arguments:
+      $image: '@Drupal\elaintehtaat\Album\ImageUploadHandler'
+      $video: '@Drupal\elaintehtaat\Album\VideoUploadHandler'
+
+  Drupal\elaintehtaat\Album\ImageUploadHandler: ~
+
+  Drupal\elaintehtaat\Album\VideoUploadHandler: ~
+
   Drupal\elaintehtaat\Language\FallbackLanguage: ~
 
   Drupal\elaintehtaat\PathProcessor\MediaPagePathProcessor:

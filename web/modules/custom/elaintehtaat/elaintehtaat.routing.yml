@@ -13,3 +13,18 @@ elaintehtaat.media_page:
         type: 'entity:node'
       media:
         type: 'entity:media'
+
+# Creates one media item from a file dropped on the album form. POST only:
+# the CSRF header check lets GET and other read-only methods through.
+elaintehtaat.album_upload:
+  path: '/album/upload/{bundle}'
+  defaults:
+    _controller: '\Drupal\elaintehtaat\Controller\AlbumUploadController::upload'
+  methods: [POST]
+  requirements:
+    bundle: 'image|video'
+    _entity_create_access: 'media:{bundle}'
+    _custom_access: '\Drupal\elaintehtaat\Controller\AlbumUploadController::access'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

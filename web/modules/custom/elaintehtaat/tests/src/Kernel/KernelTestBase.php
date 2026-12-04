@@ -23,6 +23,9 @@ abstract class KernelTestBase extends CoreKernelTestBase {
     'token',
     'pathauto',
     'search_api',
+    // A dependency of the module that its services use: the album upload
+    // handlers store files with it.
+    'file',
     'elaintehtaat',
   ];
 

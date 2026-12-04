@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "982ad1fcc466f22ae97fa6940fa6326d",
+    "content-hash": "b31f3e20628a8ab4f2195b085fcc5352",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1173,23 +1173,22 @@
         },
         {
             "name": "drupal/bunny_stream",
-            "version": "2.0.x-dev",
+            "version": "dev-uploader-api",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Punakettu/bunny_stream.git",
-                "reference": "c713510fbd6519a0a4d9445b04a915e022ecbddb"
+                "reference": "099f1987fb8bae68b35d12b5cf4f878626ae4394"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Punakettu/bunny_stream/zipball/c713510fbd6519a0a4d9445b04a915e022ecbddb",
-                "reference": "c713510fbd6519a0a4d9445b04a915e022ecbddb",
+                "url": "https://api.github.com/repos/Punakettu/bunny_stream/zipball/099f1987fb8bae68b35d12b5cf4f878626ae4394",
+                "reference": "099f1987fb8bae68b35d12b5cf4f878626ae4394",
                 "shasum": ""
             },
             "require": {
                 "drupal/core": "^11.4",
                 "php": "^8.4"
             },
-            "default-branch": true,
             "type": "drupal-module",
             "license": [
                 "GPL-2.0-or-later"
@@ -1197,10 +1196,10 @@
             "description": "Drupal Media integration with the Bunny.net Stream service.",
             "homepage": "https://www.drupal.org/project/bunny_stream",
             "support": {
-                "source": "https://github.com/Punakettu/bunny_stream/tree/2.0.x",
+                "source": "https://github.com/Punakettu/bunny_stream/tree/uploader-api",
                 "issues": "https://github.com/Punakettu/bunny_stream/issues"
             },
-            "time": "2026-10-13T20:19:13+00:00"
+            "time": "2026-12-04T13:48:38+00:00"
         },
         {
             "name": "drupal/canvas",
