@@ -114,7 +114,7 @@ class AlbumUploadTest extends WebDriverTestBase {
     ]);
 
     $this->assertTrue(
-      $page->waitFor(30, fn () => count($page->findAll('css', '.js-media-library-item')) === 2),
+      $page->waitFor(30, fn () => $this->itemCount() === 2),
       'Both images reached the widget. Drop zone: ' . $page->find('css', '[data-album-upload]')?->getText(),
     );
     $assert->waitForElement('css', '.album-upload__file--added');
@@ -143,14 +143,13 @@ class AlbumUploadTest extends WebDriverTestBase {
    */
   public function testOtherFilesAreRejected(): void {
     $this->drupalGet('node/add/' . Album::BUNDLE);
-    $page = $this->getSession()->getPage();
 
     $this->pick([$this->root . '/core/tests/fixtures/files/html-1.txt']);
 
     $this->assertSession()->waitForElement('css', '.album-upload__file--failed');
     $this->assertSession()->elementTextContains('css', '.album-upload__file--failed', 'Only images and videos can be added.');
-    $this->assertCount(0, $page->findAll('css', '.js-media-library-item'));
-    $this->assertFalse($page->findButton('Save')?->hasAttribute('disabled'));
+    $this->assertSame(0, $this->itemCount());
+    $this->assertFalse($this->saveDisabled());
   }
 
   /**
@@ -185,8 +184,8 @@ class AlbumUploadTest extends WebDriverTestBase {
     $this->assertSession()->addressMatches('@/node/add/album$@');
 
     $this->getSession()->executeScript('window.heldUploads.forEach((go) => go());');
-    $this->assertTrue($page->waitFor(30, fn () => count($page->findAll('css', '.js-media-library-item')) === 1));
-    $this->assertTrue($page->waitFor(10, fn () => !$save->hasAttribute('disabled')), 'Saving is possible once the media is in the widget.');
+    $this->assertTrue($page->waitFor(30, fn () => $this->itemCount() === 1));
+    $this->assertTrue($page->waitFor(10, fn () => !$this->saveDisabled()), 'Saving is possible once the media is in the widget.');
   }
 
   /**
@@ -208,17 +207,34 @@ class AlbumUploadTest extends WebDriverTestBase {
     $this->assertNotNull($retry);
     $this->assertTrue($page->waitFor(30, fn () => $retry->isVisible()), 'The hand-off failed and can be repeated.');
     $this->assertSession()->pageTextContains('The uploaded files could not be added to the album.');
-    $this->assertCount(0, $page->findAll('css', '.js-media-library-item'));
-    $this->assertTrue($page->findButton('Save')?->hasAttribute('disabled'), 'Saving waits for the hand-off.');
+    $this->assertSame(0, $this->itemCount());
+    $this->assertTrue($this->saveDisabled(), 'Saving waits for the hand-off.');
 
     $this->getSession()->executeScript(<<<'JS'
       const button = document.querySelector('[data-hidden-widget]');
       button.dataset.mediaLibraryWidgetUpdate = button.dataset.hiddenWidget;
     JS);
     $retry->press();
-    $this->assertTrue($page->waitFor(30, fn () => count($page->findAll('css', '.js-media-library-item')) === 1), 'The repeated hand-off added the media.');
+    $this->assertTrue($page->waitFor(30, fn () => $this->itemCount() === 1), 'The repeated hand-off added the media.');
     $this->assertFalse($retry->isVisible());
-    $this->assertTrue($page->waitFor(10, fn () => !$page->findButton('Save')?->hasAttribute('disabled')));
+    $this->assertTrue($page->waitFor(10, fn () => !$this->saveDisabled()));
+  }
+
+  /**
+   * How many items the media library widget holds.
+   */
+  private function itemCount(): int {
+    return count($this->getSession()->getPage()->findAll('css', '.js-media-library-item'));
+  }
+
+  /**
+   * Whether the album's save button is disabled.
+   */
+  private function saveDisabled(): bool {
+    $save = $this->getSession()->getPage()->findButton('Save');
+    $this->assertNotNull($save);
+
+    return $save->hasAttribute('disabled');
   }
 
   /**
