@@ -154,6 +154,74 @@ class AlbumUploadTest extends WebDriverTestBase {
   }
 
   /**
+   * Saving is blocked, by the button and by Enter, while an upload runs.
+   */
+  public function testSavingIsBlockedWhileUploading(): void {
+    $this->drupalGet('node/add/' . Album::BUNDLE);
+    $page = $this->getSession()->getPage();
+    $page->fillField('Title', 'Fox farm');
+    // Hold the upload requests until the test lets them go.
+    $this->getSession()->executeScript(<<<'JS'
+      window.heldUploads = [];
+      const send = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.send = function (body) {
+        if (body instanceof FormData && body.has('file')) {
+          window.heldUploads.push(() => send.call(this, body));
+          return;
+        }
+        return send.call(this, body);
+      };
+    JS);
+
+    $this->pick([$this->root . '/core/tests/fixtures/files/image-1.png']);
+    $this->assertTrue($page->waitFor(10, fn () => $this->getSession()->evaluateScript('window.heldUploads.length') === 1));
+
+    $save = $page->findButton('Save');
+    $this->assertNotNull($save);
+    $this->assertTrue($save->hasAttribute('disabled'), 'The save button is disabled while uploading.');
+    // Enter in the title field submits the form, unless the drop zone stops it.
+    $page->findField('Title')?->keyPress(13);
+    $this->assertSession()->waitForText('The album cannot be saved until the uploads have finished');
+    $this->assertSession()->addressMatches('@/node/add/album$@');
+
+    $this->getSession()->executeScript('window.heldUploads.forEach((go) => go());');
+    $this->assertTrue($page->waitFor(30, fn () => count($page->findAll('css', '.js-media-library-item')) === 1));
+    $this->assertTrue($page->waitFor(10, fn () => !$save->hasAttribute('disabled')), 'Saving is possible once the media is in the widget.');
+  }
+
+  /**
+   * A failed hand-off keeps the media, blocks saving, and can be repeated.
+   */
+  public function testFailedHandOffCanBeRepeated(): void {
+    $this->drupalGet('node/add/' . Album::BUNDLE);
+    $page = $this->getSession()->getPage();
+    // Hide the widget's hidden button, so the hand-off cannot find it.
+    $this->getSession()->executeScript(<<<'JS'
+      const button = document.querySelector('[data-media-library-widget-update]');
+      button.dataset.hiddenWidget = button.dataset.mediaLibraryWidgetUpdate;
+      delete button.dataset.mediaLibraryWidgetUpdate;
+    JS);
+
+    $this->pick([$this->root . '/core/tests/fixtures/files/image-1.png']);
+    // The button is on the page from the start, hidden.
+    $retry = $page->findButton('Add to album again');
+    $this->assertNotNull($retry);
+    $this->assertTrue($page->waitFor(30, fn () => $retry->isVisible()), 'The hand-off failed and can be repeated.');
+    $this->assertSession()->pageTextContains('The uploaded files could not be added to the album.');
+    $this->assertCount(0, $page->findAll('css', '.js-media-library-item'));
+    $this->assertTrue($page->findButton('Save')?->hasAttribute('disabled'), 'Saving waits for the hand-off.');
+
+    $this->getSession()->executeScript(<<<'JS'
+      const button = document.querySelector('[data-hidden-widget]');
+      button.dataset.mediaLibraryWidgetUpdate = button.dataset.hiddenWidget;
+    JS);
+    $retry->press();
+    $this->assertTrue($page->waitFor(30, fn () => count($page->findAll('css', '.js-media-library-item')) === 1), 'The repeated hand-off added the media.');
+    $this->assertFalse($retry->isVisible());
+    $this->assertTrue($page->waitFor(10, fn () => !$page->findButton('Save')?->hasAttribute('disabled')));
+  }
+
+  /**
    * Picks files in the drop zone's file input, all at once.
    *
    * @param list<string> $paths
