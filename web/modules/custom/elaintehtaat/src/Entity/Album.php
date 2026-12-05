@@ -13,7 +13,7 @@ use Drupal\taxonomy\TermInterface;
 /**
  * Bundle class for album nodes.
  *
- * An album is a set of media items belonging to a project.
+ * An album is a set of media items belonging to a collection.
  *
  * @see \Drupal\elaintehtaat\Hook\BundleClassHooks
  */
@@ -27,15 +27,15 @@ class Album extends Node {
   public const string BUNDLE = 'album';
 
   /**
-   * The project the album belongs to, if any.
+   * The collection the album belongs to, if any.
    */
-  public function getProject(): ?Project {
-    if (!$this->hasField('field_project')) {
+  public function getCollection(): ?Collection {
+    if (!$this->hasField('field_collection')) {
       return NULL;
     }
-    $project = $this->get('field_project')->entity;
+    $collection = $this->get('field_collection')->entity;
 
-    return $project instanceof Project ? $project : NULL;
+    return $collection instanceof Collection ? $collection : NULL;
   }
 
   /**

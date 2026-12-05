@@ -31,21 +31,21 @@ class MetatagHooksTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * A project is represented by the cover of its newest album that has one.
+   * A collection is represented by the cover of its newest album that has one.
    */
-  public function testProjectCover(): void {
-    $project = $this->createProject();
-    $this->createAlbumOf($project, '2021-01-01', 'Oldest');
-    $this->createAlbumOf($project, '2022-01-01', 'Older');
-    $this->createAlbum(['field_project' => $project, 'field_date' => '2023-01-01']);
+  public function testCollectionCover(): void {
+    $collection = $this->createCollection();
+    $this->createAlbumOf($collection, '2021-01-01', 'Oldest');
+    $this->createAlbumOf($collection, '2022-01-01', 'Older');
+    $this->createAlbum(['field_collection' => $collection, 'field_date' => '2023-01-01']);
 
     $metadata = new BubbleableMetadata();
-    $this->assertSame('Older', $this->replace('[node:cover:name]', ['node' => $project], $metadata));
+    $this->assertSame('Older', $this->replace('[node:cover:name]', ['node' => $collection], $metadata));
     $this->assertContains('node_list:album', $metadata->getCacheTags());
   }
 
   /**
-   * Nodes that are neither albums nor projects have no cover.
+   * Nodes that are neither albums nor collections have no cover.
    */
   public function testNoCover(): void {
     $page = $this->createNode(['type' => 'other']);

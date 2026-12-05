@@ -39,8 +39,8 @@ class ViewsLanguageFallbackTest extends UnitTestCase {
   public static function providerViews(): array {
     return [
       ['albums'],
-      ['projects'],
-      ['project_albums'],
+      ['collections'],
+      ['collection_albums'],
       ['recent_media'],
       ['related_albums'],
       ['taxonomy_term'],

@@ -172,18 +172,18 @@ featured:
   css:
     component:
       css/components/featured.css: {  }
-projects:
+collections:
   version: VERSION
   css:
     component:
-      css/components/projects.css: {  }
-project-row:
+      css/components/collections.css: {  }
+collection-row:
   version: VERSION
   css:
     component:
-      css/components/project-row.css: {  }
-project-card:
+      css/components/collection-row.css: {  }
+collection-card:
   version: VERSION
   css:
     component:
-      css/components/project-card.css: {  }
+      css/components/collection-card.css: {  }

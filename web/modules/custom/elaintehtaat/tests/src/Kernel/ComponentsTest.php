@@ -70,7 +70,7 @@ class ComponentsTest extends KernelTestBase {
       [
         'rows' => [
           ['label' => 'Species', 'items' => [['text' => 'Pig'], ['text' => 'Cow']]],
-          ['label' => 'Project', 'items' => [['text' => 'Pig farms'], ['text' => '2022']], 'separator' => ' · '],
+          ['label' => 'Collection', 'items' => [['text' => 'Pig farms'], ['text' => '2022']], 'separator' => ' · '],
         ],
       ],
       ['Pig, Cow', 'Pig farms · 2022'],

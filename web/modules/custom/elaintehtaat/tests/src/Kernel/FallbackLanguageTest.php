@@ -148,18 +148,18 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * The media page marks the caption, album title and project title.
+   * The media page marks the caption, album title and collection title.
    */
   public function testMediaPage(): void {
     $media = $this->createImageMedia('Kuva', [
       'langcode' => 'fi',
       'field_caption' => ['value' => 'Kettu häkissä.', 'format' => 'plain_text'],
     ]);
-    $project = $this->createProject(['langcode' => 'en']);
+    $collection = $this->createCollection(['langcode' => 'en']);
     $album = $this->createAlbum([
       'title' => 'Kettutarha',
       'langcode' => 'fi',
-      'field_project' => $project,
+      'field_collection' => $collection,
       'field_album_media' => [$media],
     ]);
     $controller = $this->container->get('class_resolver')->getInstanceFromDefinition(MediaPageController::class);
@@ -167,11 +167,11 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
     $build = $controller->build($album, $media);
 
     $this->assertSame('fi', $build['#props']['album_lang']);
-    $this->assertSame('', $build['#props']['project_lang']);
+    $this->assertSame('', $build['#props']['collection_lang']);
     $this->assertSame('fi', $build['#slots']['caption']['#attributes']['lang']);
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('<span class="media-page__album-title" lang="fi">Kettutarha</span>', $html);
-    $this->assertStringContainsString('<span class="media-page__album-project faint">Fur farming</span>', $html);
+    $this->assertStringContainsString('<span class="media-page__album-collection faint">Fur farming</span>', $html);
   }
 
   /**

@@ -13,7 +13,7 @@ use Drupal\elaintehtaat\Album\OneAlbumPerMedia;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
-use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Collection;
 use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Entity\Video;
 use Drupal\elaintehtaat\Hook\MediaTileHooks;
@@ -42,7 +42,7 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  * @see \Drupal\elaintehtaat\Entity\Album
  * @see \Drupal\elaintehtaat\Entity\Image
  * @see \Drupal\elaintehtaat\Entity\Licence
- * @see \Drupal\elaintehtaat\Entity\Project
+ * @see \Drupal\elaintehtaat\Entity\Collection
  * @see \Drupal\elaintehtaat\Entity\Publisher
  * @see \Drupal\elaintehtaat\Entity\Video
  */
@@ -97,9 +97,9 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
     $this->installConfig(['system', 'field', 'filter', 'file', 'image', 'media', 'node']);
 
     // Like the site's own types, none of these carries a body field.
-    $this->createContentType(['type' => Project::BUNDLE], create_body: FALSE);
+    $this->createContentType(['type' => Collection::BUNDLE], create_body: FALSE);
     $this->createContentType(['type' => Album::BUNDLE], create_body: FALSE);
-    // A node type that is neither an album nor a project.
+    // A node type that is neither an album nor a collection.
     $this->createContentType(['type' => 'other'], create_body: FALSE);
     $this->createMediaType('image', ['id' => Image::BUNDLE]);
     $video_type = $this->createMediaType('test', ['id' => Video::BUNDLE]);
@@ -123,7 +123,7 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
       'status' => TRUE,
     ])->save();
 
-    $this->createField('node', Album::BUNDLE, 'field_project', 'entity_reference', ['target_type' => 'node']);
+    $this->createField('node', Album::BUNDLE, 'field_collection', 'entity_reference', ['target_type' => 'node']);
     $this->createField('node', Album::BUNDLE, 'field_album_media', 'entity_reference', ['target_type' => 'media'], FieldStorageConfig::CARDINALITY_UNLIMITED);
     $this->createField('node', Album::BUNDLE, 'field_date', 'datetime', ['datetime_type' => 'date']);
 
@@ -153,7 +153,7 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
    *
    * Fields are created untranslatable, as all of the site's own fields are
    * except the ones holding prose: a translation of an album shares its
-   * species, use, project and date with the original.
+   * species, use, collection and date with the original.
    */
   protected function createField(string $entity_type, string $bundle, string $name, string $type, array $settings = [], int $cardinality = 1, bool $translatable = FALSE, bool $storage_exists = FALSE): void {
     if (!$storage_exists) {
@@ -174,19 +174,19 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
   }
 
   /**
-   * Creates a project, published unless $values says otherwise.
+   * Creates a collection, published unless $values says otherwise.
    */
-  protected function createProject(array $values = []): Project {
-    $project = $this->createNode($values + ['type' => Project::BUNDLE, 'title' => 'Fur farming']);
-    $this->assertInstanceOf(Project::class, $project);
-    return $project;
+  protected function createCollection(array $values = []): Collection {
+    $collection = $this->createNode($values + ['type' => Collection::BUNDLE, 'title' => 'Fur farming']);
+    $this->assertInstanceOf(Collection::class, $collection);
+    return $collection;
   }
 
   /**
    * Creates an album, published and empty unless $values says otherwise.
    *
-   * Pass the project, date and media items as field_project, field_date and
-   * field_album_media.
+   * Pass the collection, date and media items as field_collection, field_date
+   * and field_album_media.
    */
   protected function createAlbum(array $values = []): Album {
     $album = $this->createNode($values + ['type' => Album::BUNDLE, 'title' => 'Fox farm']);
@@ -202,15 +202,15 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
   }
 
   /**
-   * Creates an album of a project, dated $date and holding one image.
+   * Creates an album of a collection, dated $date and holding one image.
    *
    * The image is named $media_name. Pass other album values, such as the
    * status, in $values.
    */
-  protected function createAlbumOf(Project $project, string $date, string $media_name = 'Frame', array $values = []): Album {
+  protected function createAlbumOf(Collection $collection, string $date, string $media_name = 'Frame', array $values = []): Album {
     return $this->createAlbum($values + [
       'title' => 'Fox farm ' . $date,
-      'field_project' => $project,
+      'field_collection' => $collection,
       'field_date' => $date,
       'field_album_media' => [$this->createImageMedia($media_name)],
     ]);

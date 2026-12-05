@@ -7,7 +7,7 @@ dependencies:
     - field.field.node.album.field_date
     - field.field.node.album.field_description
     - field.field.node.album.field_license
-    - field.field.node.album.field_project
+    - field.field.node.album.field_collection
     - field.field.node.album.field_publisher
     - field.field.node.album.field_species
     - field.field.node.album.field_use
@@ -34,6 +34,16 @@ content:
     settings:
       media_types: {  }
     third_party_settings: {  }
+  field_collection:
+    type: entity_reference_autocomplete
+    weight: 1
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
   field_date:
     type: datetime_default
     weight: 8
@@ -51,16 +61,6 @@ content:
   field_license:
     type: entity_reference_autocomplete
     weight: 7
-    region: content
-    settings:
-      match_operator: CONTAINS
-      match_limit: 10
-      size: 60
-      placeholder: ''
-    third_party_settings: {  }
-  field_project:
-    type: entity_reference_autocomplete
-    weight: 1
     region: content
     settings:
       match_operator: CONTAINS

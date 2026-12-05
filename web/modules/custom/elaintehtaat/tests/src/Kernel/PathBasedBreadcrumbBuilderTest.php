@@ -63,13 +63,13 @@ class PathBasedBreadcrumbBuilderTest extends KernelTestBase {
     $this->createContentType(['type' => 'page']);
     $front = Node::create(['type' => 'page', 'title' => 'Front page']);
     $front->save();
-    $project = Node::create(['type' => 'page', 'title' => 'Project']);
-    $project->save();
+    $collection = Node::create(['type' => 'page', 'title' => 'Collection']);
+    $collection->save();
     $this->album = Node::create(['type' => 'page', 'title' => 'Album']);
     $this->album->save();
     PathAlias::create(['path' => '/node/' . $front->id(), 'alias' => '/front'])->save();
-    PathAlias::create(['path' => '/node/' . $project->id(), 'alias' => '/project'])->save();
-    PathAlias::create(['path' => '/node/' . $this->album->id(), 'alias' => '/project/album'])->save();
+    PathAlias::create(['path' => '/node/' . $collection->id(), 'alias' => '/collection'])->save();
+    PathAlias::create(['path' => '/node/' . $this->album->id(), 'alias' => '/collection/album'])->save();
 
     $this->container->get(RouteBuilderInterface::class)->rebuild();
   }
@@ -78,10 +78,10 @@ class PathBasedBreadcrumbBuilderTest extends KernelTestBase {
    * The trail ends with the current page, which is not a link.
    */
   public function testCurrentPage(): void {
-    $breadcrumb = $this->buildBreadcrumb('/project/album');
-    $this->assertSame(['Home', 'Project', 'Album'], $this->linkTitles($breadcrumb));
+    $breadcrumb = $this->buildBreadcrumb('/collection/album');
+    $this->assertSame(['Home', 'Collection', 'Album'], $this->linkTitles($breadcrumb));
     $links = $breadcrumb->getLinks();
-    $this->assertSame('/project', $links[1]->getUrl()->toString());
+    $this->assertSame('/collection', $links[1]->getUrl()->toString());
     $this->assertSame('', $links[2]->getUrl()->toString());
     $this->assertContains('url.path', $breadcrumb->getCacheContexts());
     $this->assertContains('node:' . $this->album->id(), $breadcrumb->getCacheTags());
@@ -98,7 +98,7 @@ class PathBasedBreadcrumbBuilderTest extends KernelTestBase {
    * The front page is not repeated after Home on a language-prefixed URL.
    */
   public function testLanguagePrefixedPath(): void {
-    $this->assertSame(['Home', 'Project', 'Album'], $this->linkTitles($this->buildBreadcrumb('/en/project/album')));
+    $this->assertSame(['Home', 'Collection', 'Album'], $this->linkTitles($this->buildBreadcrumb('/en/collection/album')));
   }
 
   /**

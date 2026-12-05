@@ -58,7 +58,7 @@ translations:
       -
         value: '<p>Noin 2 200 lihasian tila Kanta-Hämeessä. Kuvat on otettu kasvatuksen loppuvaiheessa, kun eläimet ovat lähellä teuraspainoa. Karsinat ovat ritilälattiaisia ja kuivittamattomia; virikkeenä oli paikoin lyhyt ketju. Useilla eläimillä näkyi hännänpurentaa ja ihovaurioita. Sarja dokumentoi tilan yleisilmettä, karsinaolosuhteita ja yksittäisten eläinten kuntoa.</p>'
         format: basic_html
-    field_project:
+    field_collection:
       -
         entity: 49938397-cbf9-427f-8180-328cfe38fbbf
     field_species:
@@ -113,7 +113,7 @@ default:
     -
       value: '<p>A facility holding roughly 2,200 meat pigs in Kanta-Häme. Photographs were taken in the late fattening stage, with animals close to slaughter weight. Pens are slatted and bare of bedding; enrichment in places amounted to a short chain. Tail-biting and skin lesions were visible on several animals. The set documents the overall site, pen conditions, and the condition of individual animals.</p>'
       format: basic_html
-  field_project:
+  field_collection:
     -
       entity: 49938397-cbf9-427f-8180-328cfe38fbbf
   field_species:

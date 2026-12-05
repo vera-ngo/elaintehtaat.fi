@@ -8,7 +8,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Licence;
 use Drupal\elaintehtaat\Entity\Publisher;
-use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Collection;
 use Drupal\media\MediaInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -30,7 +30,7 @@ class BundleClassTest extends ContentModelKernelTestBase {
     $other = $this->createNode(['type' => 'other']);
 
     $this->assertNotInstanceOf(Album::class, $other);
-    $this->assertNotInstanceOf(Project::class, $other);
+    $this->assertNotInstanceOf(Collection::class, $other);
     $this->assertNotInstanceOf(Licence::class, $this->createTerm(self::SPECIES_VOCABULARY, 'Fox'));
     $this->assertNotInstanceOf(Publisher::class, $this->createTerm(self::SPECIES_VOCABULARY, 'Fox'));
   }
@@ -50,7 +50,7 @@ class BundleClassTest extends ContentModelKernelTestBase {
    */
   public function testEntitiesWithoutValues(): void {
     $album = $this->createAlbum();
-    $this->assertNull($album->getProject());
+    $this->assertNull($album->getCollection());
     $this->assertNull($album->getDate());
     $this->assertNull($album->getYear());
     $this->assertNull($album->getCover());

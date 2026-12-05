@@ -4,7 +4,7 @@
  * Theme override for an album rendered in the teaser view mode.
  *
  * Renders the album as a card: cover image (first media item) with a media
- * count badge, project name and year as an eyebrow, the title and a meta line
+ * count badge, collection name and year as an eyebrow, the title and a meta line
  * with species and use. The title link is stretched over the whole card.
  *
  * @see node.html.twig
@@ -31,10 +31,10 @@
 
   <div class="album-card__body">
     {{ title_prefix }}
-    {% if content.field_project.0 or content.field_date.0 %}
+    {% if content.field_collection.0 or content.field_date.0 %}
       <p class="album-card__eyebrow eyebrow">
-        {{- content.field_project.0 -}}
-        {% if content.field_project.0 and content.field_date.0 %} · {% endif %}
+        {{- content.field_collection.0 -}}
+        {% if content.field_collection.0 and content.field_date.0 %} · {% endif %}
         {{- content.field_date.0 -}}
       </p>
     {% endif %}

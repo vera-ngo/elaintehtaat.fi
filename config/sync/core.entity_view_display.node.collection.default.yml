@@ -1,0 +1,30 @@
+uuid: d26ea14e-ab5f-4887-806f-24d0512ebfa5
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.collection.field_description
+    - node.type.collection
+  module:
+    - text
+    - user
+id: node.collection.default
+targetEntityType: node
+bundle: collection
+mode: default
+content:
+  field_description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 101
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  langcode: true
+  search_api_excerpt: true

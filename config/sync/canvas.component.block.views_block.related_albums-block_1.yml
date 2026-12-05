@@ -6,20 +6,31 @@ dependencies:
     - views.view.related_albums
   module:
     - views
-active_version: b170058c03127c10
+active_version: 1d0a2835964c08e4
 versioned_properties:
   active:
     settings:
       default_settings:
         id: 'views_block:related_albums-block_1'
-        label: 'Albums of the same project'
+        label: 'Albums of the same collection'
         label_display: '0'
         provider: views
         views_label: ''
         items_per_page: null
     fallback_metadata:
       slot_definitions: null
-label: 'Albums of the same project'
+  b170058c03127c10:
+    settings:
+      default_settings:
+        id: 'views_block:related_albums-block_1'
+        label: 'Albums of the same collection'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Albums of the same collection'
 id: block.views_block.related_albums-block_1
 provider: views
 source: block

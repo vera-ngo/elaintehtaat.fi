@@ -1,0 +1,22 @@
+uuid: 7541321e-babe-447b-901e-f20f16ff2cbf
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.collection
+id: node.collection.status
+field_name: status
+entity_type: node
+bundle: collection
+label: Published
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: false
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

@@ -43,13 +43,13 @@ final class KeyNumbersBlock extends BlockBase implements ContainerFactoryPluginI
   public function build(): array {
     $albums = $this->countPublished('node', 'album');
     $media = $this->countPublished('media');
-    $projects = $this->countPublished('node', 'project');
+    $collections = $this->countPublished('node', 'collection');
 
     $cache = new CacheableMetadata();
     $cache->setCacheContexts(['languages:language_interface']);
     $cache->setCacheTags([
       'node_list:album',
-      'node_list:project',
+      'node_list:collection',
       'media_list',
     ]);
 
@@ -67,8 +67,8 @@ final class KeyNumbersBlock extends BlockBase implements ContainerFactoryPluginI
             'label' => (string) $this->formatPlural($media, 'media item', 'media'),
           ],
           [
-            'value' => $projects,
-            'label' => (string) $this->formatPlural($projects, 'project', 'projects'),
+            'value' => $collections,
+            'label' => (string) $this->formatPlural($collections, 'collection', 'collections'),
           ],
         ],
       ],

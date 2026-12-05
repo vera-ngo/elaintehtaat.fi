@@ -1,0 +1,9 @@
+label: 'Kokoelman albumit'
+description: 'Kokoelman albumit, näytetään kokoelmasivuilla sisällön alla.'
+display:
+  default:
+    display_options:
+      title: Albumit
+  block_1:
+    display_options:
+      block_description: 'Kokoelman albumit'

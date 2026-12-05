@@ -52,9 +52,9 @@ default:
         items_per_page: null
     -
       uuid: 1057d9ec-b797-40dc-9b1c-9fdd481eca2d
-      component_id: block.views_block.projects-block_1
+      component_id: block.views_block.collections-block_1
       inputs:
-        label: Projektit
+        label: Kokoelmat
         label_display: '0'
         views_label: ''
         items_per_page: null
@@ -128,9 +128,9 @@ translations:
           items_per_page: null
       -
         uuid: 1057d9ec-b797-40dc-9b1c-9fdd481eca2d
-        component_id: block.views_block.projects-block_1
+        component_id: block.views_block.collections-block_1
         inputs:
-          label: Projects
+          label: Collections
           label_display: '0'
           views_label: ''
           items_per_page: null
@@ -203,9 +203,9 @@ translations:
           items_per_page: null
       -
         uuid: 1057d9ec-b797-40dc-9b1c-9fdd481eca2d
-        component_id: block.views_block.projects-block_1
+        component_id: block.views_block.collections-block_1
         inputs:
-          label: Projektit
+          label: Kokoelmat
           label_display: '0'
           views_label: ''
           items_per_page: null

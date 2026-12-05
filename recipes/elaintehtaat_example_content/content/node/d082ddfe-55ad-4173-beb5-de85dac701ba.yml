@@ -52,7 +52,7 @@ translations:
       -
         value: '<p>Noin 1 500 eläimen kettutarha Keski-Pohjanmaalla, kuvattu yöllä avoimien varjotalojen ulkopuolelta. Ketut elävät pienissä verkkopohjaisissa häkeissä riveissä katon alla ilman kiinteää lattiaa tai kuivikkeita. Useat eläimet kulkivat häkissään edestakaisin tai kiertivät ympyrää, ja joillakin näkyi vääntyneitä tai vahingoittuneita jalkoja. Sarja dokumentoi varjotalorivit, häkkiolosuhteet ja yksittäisiä eläimiä.</p>'
         format: basic_html
-    field_project:
+    field_collection:
       -
         entity: 49938397-cbf9-427f-8180-328cfe38fbbf
     field_species:
@@ -103,7 +103,7 @@ default:
     -
       value: '<p>A fox farm of roughly 1,500 animals in Central Ostrobothnia, photographed at night from outside the open-sided sheds. The foxes are kept in rows of small wire-mesh cages under a roof, with no solid floor or bedding. Several animals paced or circled repeatedly in their cages, and bent or injured feet were visible on some. The set documents the shed rows, cage conditions and individual animals.</p>'
       format: basic_html
-  field_project:
+  field_collection:
     -
       entity: 49938397-cbf9-427f-8180-328cfe38fbbf
   field_species:

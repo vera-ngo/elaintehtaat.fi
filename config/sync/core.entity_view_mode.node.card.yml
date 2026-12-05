@@ -6,6 +6,6 @@ dependencies:
     - node
 id: node.card
 label: Card
-description: 'Project cards on the projects index.'
+description: 'Collection cards on the collections index.'
 targetEntityType: node
 cache: true

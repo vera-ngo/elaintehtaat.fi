@@ -1,0 +1,22 @@
+uuid: bc79ab1a-f5c1-4a19-89fc-2bc736b8d952
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.collection
+id: node.collection.promote
+field_name: promote
+entity_type: node
+bundle: collection
+label: 'Promoted to front page'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: true
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

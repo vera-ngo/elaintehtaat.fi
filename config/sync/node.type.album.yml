@@ -10,7 +10,7 @@ third_party_settings:
     parent: ''
 name: Album
 type: album
-description: 'Album of media in a project'
+description: 'Album of media in a collection'
 help: null
 new_revision: true
 preview_mode: 1
