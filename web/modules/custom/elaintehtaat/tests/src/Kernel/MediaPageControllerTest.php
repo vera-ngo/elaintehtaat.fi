@@ -10,6 +10,7 @@ use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
 use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
 use Drupal\media\MediaInterface;
 use Drupal\taxonomy\Entity\Term;
@@ -48,6 +49,11 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
   protected Licence $licence;
 
   /**
+   * The publisher term.
+   */
+  protected Publisher $publisher;
+
+  /**
    * The album's species term.
    */
   protected Term $species;
@@ -76,6 +82,7 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
     parent::setUp();
 
     $this->licence = $this->createLicence();
+    $this->publisher = $this->createPublisher('Vera', 'https://vera.example/');
     $this->species = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
     $this->use = $this->createTerm(self::USE_VOCABULARY, 'Meat production');
 
@@ -88,6 +95,7 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
       $this->createImageMedia('Kuva 2', [
         'field_author' => 'Jane Doe',
         'field_licence' => $this->licence,
+        'field_publisher' => $this->publisher,
         'field_date' => '2024-03-07',
         'field_caption' => ['value' => 'Emakko häkissä.', 'format' => 'plain_text'],
       ]),
@@ -124,7 +132,9 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
     $this->assertSame('Sikala 2024', $props['album_title']);
     $this->assertSame('Tehotuotanto', $props['project_title']);
     $this->assertSame('Jane Doe', $props['author']);
-    $this->assertSame('Photo: Jane Doe / Eläintehtaat', $props['attribution']);
+    $this->assertSame('Vera', $props['publisher']);
+    $this->assertSame('https://vera.example/', $props['publisher_url']);
+    $this->assertSame('Photo: Jane Doe / Vera', $props['attribution']);
     $this->assertSame('Photograph', $props['type_label']);
     $this->assertSame('7.3.2024', $props['date']);
     $this->assertSame('CC BY 4.0', $props['licence_name']);
@@ -151,6 +161,7 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
     $this->assertContains('node:' . $this->album->id(), $build['#cache']['tags']);
     $this->assertContains('media:' . $this->media[1]->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $this->licence->id(), $build['#cache']['tags']);
+    $this->assertContains('taxonomy_term:' . $this->publisher->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $this->species->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $this->use->id(), $build['#cache']['tags']);
     $this->assertContains('user.permissions', $build['#cache']['contexts']);
@@ -197,14 +208,73 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * Media without credits of its own is credited to the site alone.
+   * Media without credits of its own is credited to the default publisher.
    */
   public function testUncreditedMedia(): void {
     $props = $this->controller()->build($this->album, $this->media[0])['#props'];
 
-    $this->assertSame('Photo: Eläintehtaat', $props['attribution']);
+    $this->assertSame('', $props['author']);
+    $this->assertSame('', $props['publisher']);
+    $this->assertSame('', $props['publisher_url']);
+    $this->assertSame('Photo: ' . Publisher::DEFAULT_NAME, $props['attribution']);
     $this->assertSame('', $props['licence_name']);
     $this->assertSame('', $props['licence_url']);
+  }
+
+  /**
+   * Anonymous media is credited to its publisher alone.
+   */
+  public function testPublisherWithoutAuthor(): void {
+    $media = $this->createImageMedia('Nimetön', ['field_publisher' => $this->createPublisher('Animalia')]);
+    $album = $this->createAlbum(['field_album_media' => [$media]]);
+
+    $build = $this->controller()->build($album, $media);
+    $props = $build['#props'];
+    $this->assertSame('', $props['author']);
+    $this->assertSame('Animalia', $props['publisher']);
+    $this->assertSame('', $props['publisher_url']);
+    $this->assertSame('Photo: Animalia', $props['attribution']);
+
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('<dt>Publisher</dt>', $html);
+    $this->assertStringNotContainsString('<dt>Photographer</dt>', $html);
+  }
+
+  /**
+   * Media without a publisher of its own is credited to the album's.
+   */
+  public function testAlbumPublisherFallback(): void {
+    $album_publisher = $this->createPublisher('Animalia', 'https://animalia.example/');
+    $unpublished = $this->createImageMedia('Albumin julkaisema', ['field_author' => 'Jane Doe']);
+    $own = $this->createImageMedia('Oma julkaisija', ['field_publisher' => $this->publisher]);
+    $album = $this->createAlbum([
+      'field_publisher' => $album_publisher,
+      'field_album_media' => [$unpublished, $own],
+    ]);
+    $controller = $this->controller();
+
+    $build = $controller->build($album, $unpublished);
+    $this->assertSame('Animalia', $build['#props']['publisher']);
+    $this->assertSame('https://animalia.example/', $build['#props']['publisher_url']);
+    $this->assertSame('Photo: Jane Doe / Animalia', $build['#props']['attribution']);
+    $this->assertContains('taxonomy_term:' . $album_publisher->id(), $build['#cache']['tags']);
+
+    // The media's own publisher wins over the album's.
+    $props = $controller->build($album, $own)['#props'];
+    $this->assertSame('Vera', $props['publisher']);
+    $this->assertSame('Photo: Vera', $props['attribution']);
+  }
+
+  /**
+   * Without a publisher anywhere, the default publisher is credited.
+   */
+  public function testAuthorWithoutPublisher(): void {
+    $media = $this->createImageMedia('Kuvaajan', ['field_author' => 'Jane Doe']);
+    $album = $this->createAlbum(['field_album_media' => [$media]]);
+
+    $props = $this->controller()->build($album, $media)['#props'];
+    $this->assertSame('', $props['publisher']);
+    $this->assertSame('Photo: Jane Doe / ' . Publisher::DEFAULT_NAME, $props['attribution']);
   }
 
   /**
@@ -256,14 +326,14 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
    * A video shows the player on the stage, video credits and no download.
    */
   public function testVideo(): void {
-    $video = $this->createVideoMedia('Video', ['field_author' => 'Jane Doe']);
+    $video = $this->createVideoMedia('Video', ['field_author' => 'Jane Doe', 'field_publisher' => $this->publisher]);
     $album = $this->createAlbum(['field_album_media' => [$video, $this->createImageMedia('Kuva videon jälkeen')]]);
 
     $build = $this->controller()->build($album, $video);
     $props = $build['#props'];
     $this->assertSame('Video', $props['type_label']);
     $this->assertSame('Filmed by', $props['author_label']);
-    $this->assertSame('Video: Jane Doe / Eläintehtaat', $props['attribution']);
+    $this->assertSame('Video: Jane Doe / Vera', $props['attribution']);
     $this->assertSame('', $props['download_url']);
 
     // The stage is the source field as the default display shows it.

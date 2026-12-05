@@ -7,6 +7,7 @@ namespace Drupal\Tests\elaintehtaat\Kernel;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Licence;
+use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Entity\Project;
 use Drupal\media\MediaInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -31,6 +32,7 @@ class BundleClassTest extends ContentModelKernelTestBase {
     $this->assertNotInstanceOf(Album::class, $other);
     $this->assertNotInstanceOf(Project::class, $other);
     $this->assertNotInstanceOf(Licence::class, $this->createTerm(self::SPECIES_VOCABULARY, 'Fox'));
+    $this->assertNotInstanceOf(Publisher::class, $this->createTerm(self::SPECIES_VOCABULARY, 'Fox'));
   }
 
   /**
@@ -52,6 +54,7 @@ class BundleClassTest extends ContentModelKernelTestBase {
     $this->assertNull($album->getDate());
     $this->assertNull($album->getYear());
     $this->assertNull($album->getCover());
+    $this->assertNull($album->getPublisher());
     $this->assertSame([], $album->getMedia());
     $this->assertSame([], $album->getViewableMedia());
 
@@ -60,6 +63,7 @@ class BundleClassTest extends ContentModelKernelTestBase {
     $this->assertNull($media->getYear());
     $this->assertSame('', $media->getAuthor());
     $this->assertNull($media->getLicence());
+    $this->assertNull($media->getPublisher());
   }
 
   /**
@@ -71,6 +75,20 @@ class BundleClassTest extends ContentModelKernelTestBase {
       $this->createLicence()->getUrl()?->toString(),
     );
     $this->assertNull($this->createLicence('All rights reserved', NULL)->getUrl());
+  }
+
+  /**
+   * A publisher links to its website when it has one, and reads NULL when not.
+   */
+  public function testPublisher(): void {
+    $this->assertNull($this->createPublisher()->getUrl());
+    $publisher = $this->createPublisher('Animalia', 'https://animalia.fi/');
+    $this->assertSame('https://animalia.fi/', $publisher->getUrl()?->toString());
+
+    $media = $this->createImageMedia('Frame', ['field_publisher' => $publisher]);
+    $this->assertSame($publisher->id(), $media->getPublisher()?->id());
+    $album = $this->createAlbum(['field_publisher' => $publisher]);
+    $this->assertSame($publisher->id(), $album->getPublisher()?->id());
   }
 
   /**

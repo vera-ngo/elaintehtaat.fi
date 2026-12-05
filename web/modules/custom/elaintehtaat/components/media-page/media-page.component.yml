@@ -117,6 +117,16 @@ props:
       description: Term for the author. Defaults to "Photographer".
       examples:
         - Photographer
+    publisher:
+      type: string
+      title: Publisher
+      description: Organisation that published the media, or empty.
+      examples:
+        - Vera
+    publisher_url:
+      type: string
+      title: Publisher URL
+      description: Link to the publisher's website, or empty.
     licence_name:
       type: string
       title: Licence name
@@ -131,7 +141,7 @@ props:
       title: Attribution
       description: The attribution line users must reproduce.
       examples:
-        - 'Photo: Jane Doe / Eläintehtaat'
+        - 'Photo: Jane Doe / Vera'
     download_url:
       type: string
       title: Download URL

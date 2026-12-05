@@ -1,0 +1,9 @@
+uuid: 4b6921a9-a40f-4648-b83e-8238b85b1bb5
+langcode: en
+status: true
+dependencies: {  }
+name: Publisher
+vid: publisher
+description: 'Organisations that publish media'
+weight: 0
+new_revision: false

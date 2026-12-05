@@ -9,6 +9,7 @@ dependencies:
     - field.field.media.video.field_date
     - field.field.media.video.field_licence
     - field.field.media.video.field_media_bunny_stream
+    - field.field.media.video.field_publisher
     - media.type.video
     - responsive_image.styles.media_masonry
   module:
@@ -43,6 +44,7 @@ hidden:
   field_date: true
   field_licence: true
   field_media_bunny_stream: true
+  field_publisher: true
   langcode: true
   name: true
   search_api_excerpt: true

@@ -56,11 +56,21 @@
         {{ icon_chevron }}
       </a>
 
-      {% if author or date or species or use or licence_name %}
+      {% if author or publisher or date or species or use or licence_name %}
         <dl class="media-page__dl">
           {% if author %}
             <dt>{{ author_label ?: 'Photographer'|t }}</dt>
             <dd>{{ author }}</dd>
+          {% endif %}
+          {% if publisher %}
+            <dt>{{ 'Publisher'|t }}</dt>
+            <dd>
+              {% if publisher_url %}
+                <a href="{{ publisher_url }}" rel="noopener">{{ publisher }}</a>
+              {% else %}
+                {{ publisher }}
+              {% endif %}
+            </dd>
           {% endif %}
           {% if date %}
             <dt>{{ 'Captured'|t }}</dt>

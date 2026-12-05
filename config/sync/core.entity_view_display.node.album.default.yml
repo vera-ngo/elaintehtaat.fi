@@ -8,6 +8,7 @@ dependencies:
     - field.field.node.album.field_description
     - field.field.node.album.field_license
     - field.field.node.album.field_project
+    - field.field.node.album.field_publisher
     - field.field.node.album.field_species
     - field.field.node.album.field_use
     - node.type.album
@@ -49,6 +50,7 @@ hidden:
   field_date: true
   field_license: true
   field_project: true
+  field_publisher: true
   field_species: true
   field_use: true
   langcode: true

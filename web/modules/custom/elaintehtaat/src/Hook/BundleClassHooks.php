@@ -9,6 +9,7 @@ use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
 use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Entity\Video;
 
 /**
@@ -32,6 +33,7 @@ final class BundleClassHooks {
       ],
       'taxonomy_term' => [
         Licence::BUNDLE => Licence::class,
+        Publisher::BUNDLE => Publisher::class,
       ],
     ];
     foreach ($classes as $entity_type => $bundle_classes) {

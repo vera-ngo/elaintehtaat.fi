@@ -1,0 +1,29 @@
+uuid: 3e17a9e2-8a06-4284-99c4-55823a508865
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_publisher
+    - media.type.video
+    - taxonomy.vocabulary.publisher
+id: media.video.field_publisher
+field_name: field_publisher
+entity_type: media
+bundle: video
+label: Publisher
+description: "Organisation that published the video. Leave empty to credit the album's publisher."
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      publisher: publisher
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference
