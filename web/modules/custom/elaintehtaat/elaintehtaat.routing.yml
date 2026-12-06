@@ -14,8 +14,6 @@ elaintehtaat.media_page:
       media:
         type: 'entity:media'
 
-# Creates one media item from a file dropped on the album form. POST only:
-# the CSRF header check lets GET and other read-only methods through.
 elaintehtaat.album_upload:
   path: '/album/upload/{bundle}'
   defaults:
