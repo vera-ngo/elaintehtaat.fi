@@ -175,11 +175,18 @@ final class MediaPageController implements ContainerInjectionInterface {
 
     $download_url = '';
     $download_filename = '';
-    // Videos stream from Bunny and have no file to download.
     $file = $media instanceof Image ? $media->getSourceFile() : NULL;
     if ($file !== NULL) {
       $download_url = $this->fileUrlGenerator->generateString($file->getFileUri());
       $download_filename = (string) $file->getFilename();
+    }
+    elseif ($media instanceof Video) {
+      // A video downloads straight from Bunny's CDN.
+      $library = $media->getBunnyLibrary();
+      if ($library !== NULL) {
+        $cache->addCacheableDependency($library);
+      }
+      $download_url = $media->getOriginalUrl() ?? '';
     }
 
     $build = [
