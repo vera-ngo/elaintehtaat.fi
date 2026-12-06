@@ -6,7 +6,7 @@
  * Renders the item as an image tile for gallery listings: the thumbnail fills
  * the tile, and the caption and the name of the album the item belongs to are
  * revealed over the image on hover and focus. The album link is stretched over
- * the whole tile.
+ * the whole tile. Video tiles carry a play icon to tell them apart from images.
  *
  * Additional content:
  * - content.album: Link to the media page of the item, labelled with the album
@@ -35,6 +35,12 @@
   <div class="media-tile__image">
     {{ content.thumbnail }}
   </div>
+  {% if media.bundle() == 'video' %}
+    <span class="media-tile__play">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+      <span class="visually-hidden">{{ 'Video'|t }}</span>
+    </span>
+  {% endif %}
   {% if has_caption or content.album %}
     <div class="media-tile__meta">
       {% if has_caption %}
