@@ -21,7 +21,7 @@ msgid "More from this collection"
 msgstr "Saman kokoelman albumit"
 
 msgid "Whole collection"
-msgstr "Näytä koko kokoelma"
+msgstr "Näytä kokoelma"
 
 msgid "Albums"
 msgstr "Albumit"
