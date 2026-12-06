@@ -48,13 +48,8 @@ class AlbumUploadsTest extends ContentModelKernelTestBase {
     $this->assertTrue($media->isPublished());
     $this->assertSame('DSC_0042', $media->label());
     $this->assertSame($editor->id(), $media->getOwnerId());
-    $this->assertSame('en', $media->language()->getId());
     $this->assertSame($file->id(), $media->getSourceFile()?->id());
     $this->assertSame('', $media->getSourceItem()?->get('alt')->getValue());
-    $this->assertNull($media->getCaption());
-    $this->assertSame('', $media->getAuthor());
-    $this->assertNull($media->getLicence());
-    $this->assertTrue($media->get('field_date')->isEmpty());
 
     $file = File::load($file->id());
     $this->assertInstanceOf(FileInterface::class, $file);

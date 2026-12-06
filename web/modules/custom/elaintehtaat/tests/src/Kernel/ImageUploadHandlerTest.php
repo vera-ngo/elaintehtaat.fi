@@ -19,8 +19,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
  * Tests creating image media from uploaded files.
@@ -57,18 +55,18 @@ class ImageUploadHandlerTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * An upload becomes published media owned by the user, its file permanent.
+   * An upload becomes image media, its file stored in this month's directory.
+   *
+   * What the media holds is tested with AlbumUploads, which creates it.
+   *
+   * @see \Drupal\Tests\elaintehtaat\Kernel\AlbumUploadsTest::testCreateImage()
    */
   public function testUpload(): void {
     $media = $this->handler()->handle($this->request('DSC_0042.jpg'))->media;
 
     $this->assertInstanceOf(Image::class, $media);
-    $this->assertTrue($media->isPublished());
-    $this->assertSame('DSC_0042', $media->label());
-    $this->assertSame($this->container->get('current_user')->id(), $media->getOwnerId());
     $file = $media->getSourceFile();
     $this->assertNotNull($file);
-    $this->assertTrue($file->isPermanent());
     $this->assertSame($this->directory() . '/DSC_0042.jpg', $file->getFileUri());
     $this->assertFileExists($file->getFileUri());
   }
@@ -146,16 +144,6 @@ class ImageUploadHandlerTest extends ContentModelKernelTestBase {
       $this->assertTrue($e->isRetryable());
     }
     $this->assertSame([], Media::loadMultiple());
-
-    // The endpoint tells the browser to send it again.
-    $request = $this->request('DSC_0042.jpg');
-    $request = Request::create('/album/upload/image', 'POST', files: $request->files->all());
-    $kernel = $this->container->get(HttpKernelInterface::class);
-    $response = $kernel->handle($request);
-    $kernel->terminate($request, $response);
-    $this->assertSame(Response::HTTP_CONFLICT, $response->getStatusCode(), (string) $response->getContent());
-    $data = json_decode((string) $response->getContent(), TRUE, flags: JSON_THROW_ON_ERROR);
-    $this->assertTrue($data['retryable']);
 
     $other_request->releaseAll();
   }

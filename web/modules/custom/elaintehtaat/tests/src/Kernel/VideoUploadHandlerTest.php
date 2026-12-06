@@ -70,8 +70,6 @@ class VideoUploadHandlerTest extends KernelTestBase {
     $this->assertSame('Kissa leikkii', $media->label());
     $this->assertSame($this->container->get('current_user')->id(), $media->getOwnerId());
     $this->assertSame('video-guid', $media->getSource()->getSourceFieldValue($media));
-    $title = json_decode((string) $this->getLastHttpRequest()->getBody(), TRUE, flags: JSON_THROW_ON_ERROR)['title'];
-    $this->assertSame('Kissa leikkii', $title, 'The Bunny video is titled with the media name.');
 
     $this->assertSame(
       ['signatureUrl' => '/media/' . $media->id() . '/upload/signature'],

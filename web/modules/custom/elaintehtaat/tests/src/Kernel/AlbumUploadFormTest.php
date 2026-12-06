@@ -51,9 +51,7 @@ class AlbumUploadFormTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * Editors get the drop zone on the add and edit forms, for images.
-   *
-   * Videos in the test are not on Bunny Stream, so they cannot be uploaded.
+   * Editors get the drop zone on the add and edit forms, for both types.
    */
   public function testDropZoneForEditors(): void {
     $this->setUpCurrentUser(permissions: [...self::ALBUM_PERMISSIONS, 'create image media', 'create video media']);
@@ -63,10 +61,10 @@ class AlbumUploadFormTest extends ContentModelKernelTestBase {
       $this->assertArrayHasKey(AlbumUploadHooks::KEY, $build, "The $form form has the drop zone.");
       $zone = $build[AlbumUploadHooks::KEY];
       $settings = $zone['#attached']['drupalSettings']['elaintehtaatAlbumUpload'];
-      $this->assertSame(['image' => '/album/upload/image'], $settings['urls']);
+      $this->assertSame(['image' => '/album/upload/image', 'video' => '/album/upload/video'], $settings['urls']);
       $this->assertSame(AlbumUploadHooks::FIELD, $settings['widget']);
-      $this->assertSame(['elaintehtaat/album_upload'], $zone['#attached']['library']);
-      $this->assertSame('image/*', $zone['input']['#attributes']['accept']);
+      $this->assertSame(['elaintehtaat/album_upload', 'bunny_stream/uploader'], $zone['#attached']['library']);
+      $this->assertSame('image/*,video/*', $zone['input']['#attributes']['accept']);
       $this->assertGreaterThan($build[AlbumUploadHooks::FIELD]['#weight'], $zone['#weight'], 'The drop zone follows the media field.');
     }
   }
