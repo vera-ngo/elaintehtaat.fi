@@ -32,6 +32,9 @@
 %}
 {{ attach_library('elaintehtaat_theme/collection-card') }}
 <article{{ attributes.addClass(classes) }}>
+  {% if not node.isPublished() %}
+    <span class="status-badge status-badge--overlay">{{ 'Unpublished'|t }}</span>
+  {% endif %}
   {# The covers repeat the title and the count, so they are decorative. #}
   <div class="collection-card__thumb" aria-hidden="true">
     <div class="collection-card__mosaic">{{ content.covers }}</div>

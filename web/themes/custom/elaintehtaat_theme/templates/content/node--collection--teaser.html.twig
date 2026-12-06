@@ -30,6 +30,9 @@
   <div class="collection-row__year">{{ content.year }}</div>
 
   <div class="collection-row__main">
+    {% if not node.isPublished() %}
+      <span class="status-badge collection-row__badge">{{ 'Unpublished'|t }}</span>
+    {% endif %}
     {{ title_prefix }}
     <h3{{ title_attributes.addClass('collection-row__title') }}>
       <a href="{{ url }}" rel="bookmark">{{ label }}</a>

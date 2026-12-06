@@ -22,6 +22,9 @@
 {% set count = node.field_album_media|length %}
 {{ attach_library('elaintehtaat_theme/album-card') }}
 <article{{ attributes.addClass(classes) }}>
+  {% if not node.isPublished() %}
+    <span class="status-badge status-badge--overlay">{{ 'Unpublished'|t }}</span>
+  {% endif %}
   <div class="album-card__thumb">
     {{ content.field_album_media.0 }}
     <span class="album-card__count">

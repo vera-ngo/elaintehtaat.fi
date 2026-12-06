@@ -18,6 +18,10 @@
   --color-accent-text: oklch(0.72 0.135 28);
   --color-accent-soft: oklch(0.55 0.145 25 / 0.16);
   --color-accent-line: oklch(0.55 0.145 25 / 0.45);
+  /* Unpublished content, as only editors see it: amber, apart from the accent. */
+  --color-draft-text: oklch(0.82 0.12 78);
+  --color-draft-soft: oklch(0.82 0.12 78 / 0.07);
+  --color-draft-line: oklch(0.82 0.12 78 / 0.38);
 
   /* Typography. */
   --font-display: "Space Grotesk", system-ui, sans-serif;
