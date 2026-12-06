@@ -12,7 +12,7 @@ use Drupal\Core\Lock\LockAcquiringException;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\TypedDataManagerInterface;
-use Drupal\elaintehtaat\Entity\AlbumMedia;
+use Drupal\elaintehtaat\Album\DTO\AlbumUploadResult;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\file\Plugin\Field\FieldType\FileItem;
 use Drupal\file\Upload\FileUploadHandlerInterface;
@@ -48,7 +48,7 @@ final class ImageUploadHandler implements AlbumUploadHandlerInterface {
   /**
    * {@inheritdoc}
    */
-  public function create(Request $request): AlbumMedia {
+  public function handle(Request $request): AlbumUploadResult {
     $upload = $request->files->get(self::FILE);
     if (!$upload instanceof UploadedFile) {
       // PHP drops the whole body of a request over post_max_size.
@@ -78,14 +78,7 @@ final class ImageUploadHandler implements AlbumUploadHandlerInterface {
       throw new AlbumUploadException($this->violationMessages($result));
     }
 
-    return $this->uploads->createImage($result->getFile(), $upload->getClientOriginalName());
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function response(AlbumMedia $media): array {
-    return [];
+    return new AlbumUploadResult($this->uploads->createImage($result->getFile(), $upload->getClientOriginalName()));
   }
 
   /**

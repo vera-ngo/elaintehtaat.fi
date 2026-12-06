@@ -60,7 +60,7 @@ class ImageUploadHandlerTest extends ContentModelKernelTestBase {
    * An upload becomes published media owned by the user, its file permanent.
    */
   public function testUpload(): void {
-    $media = $this->handler()->create($this->request('DSC_0042.jpg'));
+    $media = $this->handler()->handle($this->request('DSC_0042.jpg'))->media;
 
     $this->assertInstanceOf(Image::class, $media);
     $this->assertTrue($media->isPublished());
@@ -81,7 +81,7 @@ class ImageUploadHandlerTest extends ContentModelKernelTestBase {
     $request = $name === NULL ? Request::create('/', 'POST') : $this->request($name, $contents);
 
     try {
-      $this->handler()->create($request);
+      $this->handler()->handle($request);
       $this->fail('The upload was accepted.');
     }
     catch (AlbumUploadException $e) {
@@ -109,11 +109,11 @@ class ImageUploadHandlerTest extends ContentModelKernelTestBase {
    * A second file of the same name is stored under a new name.
    */
   public function testSameNameTwice(): void {
-    $first = $this->handler()->create($this->request('DSC_0042.jpg'));
+    $first = $this->handler()->handle($this->request('DSC_0042.jpg'))->media;
     $this->assertInstanceOf(Image::class, $first);
     $first_uri = $first->getSourceFile()?->getFileUri();
 
-    $second = $this->handler()->create($this->request('DSC_0042.jpg', file_get_contents($this->root . '/core/tests/fixtures/files/image-1.png')));
+    $second = $this->handler()->handle($this->request('DSC_0042.jpg', file_get_contents($this->root . '/core/tests/fixtures/files/image-1.png')))->media;
     $this->assertInstanceOf(Image::class, $second);
 
     $this->assertSame('DSC_0042', $second->label());
@@ -139,7 +139,7 @@ class ImageUploadHandlerTest extends ContentModelKernelTestBase {
     $this->assertTrue($other_request->acquire('file:upload:' . Crypt::hashBase64($this->directory() . '/DSC_0042.jpg')));
 
     try {
-      $this->handler()->create($this->request('DSC_0042.jpg'));
+      $this->handler()->handle($this->request('DSC_0042.jpg'));
       $this->fail('The upload went through a held lock.');
     }
     catch (AlbumUploadException $e) {

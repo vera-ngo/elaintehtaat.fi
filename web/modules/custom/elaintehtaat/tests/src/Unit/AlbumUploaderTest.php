@@ -7,6 +7,7 @@ namespace Drupal\Tests\elaintehtaat\Unit;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\elaintehtaat\Album\AlbumUploader;
 use Drupal\elaintehtaat\Album\AlbumUploadHandlerInterface;
+use Drupal\elaintehtaat\Album\DTO\AlbumUploadResult;
 use Drupal\elaintehtaat\Entity\AlbumMedia;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\Group;
@@ -19,20 +20,17 @@ use Symfony\Component\HttpFoundation\Request;
 class AlbumUploaderTest extends UnitTestCase {
 
   /**
-   * Media is created, and described, by the handler of its type.
+   * Media is created by the handler of its type.
    */
   public function testHandlerOfTheType(): void {
-    $media = $this->createStub(AlbumMedia::class);
-    $media->method('bundle')->willReturn('video');
     $image = $this->handler('image');
-    $video = $this->handler('video', $media);
+    $video = $this->handler('video');
 
     $uploader = $this->uploader();
     $uploader->addHandler($image);
     $uploader->addHandler($video);
 
-    $this->assertSame($media, $uploader->create('video', new Request()));
-    $this->assertSame(['handler' => 'video'], $uploader->response($media));
+    $this->assertSame(['handler' => 'video'], $uploader->handle('video', new Request())->data);
   }
 
   /**
@@ -43,7 +41,7 @@ class AlbumUploaderTest extends UnitTestCase {
     $uploader->addHandler($this->handler('image'));
 
     $this->expectException(\InvalidArgumentException::class);
-    $uploader->create('video', new Request());
+    $uploader->handle('video', new Request());
   }
 
   /**
@@ -65,14 +63,12 @@ class AlbumUploaderTest extends UnitTestCase {
   }
 
   /**
-   * A handler of a media type, which creates the given media.
-   *
-   * Its response names its type.
+   * A handler of a media type, whose result names its type.
    *
    * PHPUnit cannot stub the interface's property, so this is a class.
    */
-  private function handler(string $bundle, ?AlbumMedia $media = NULL): AlbumUploadHandlerInterface {
-    return new class($bundle, $media ?? $this->createStub(AlbumMedia::class)) implements AlbumUploadHandlerInterface {
+  private function handler(string $bundle): AlbumUploadHandlerInterface {
+    return new class($bundle, $this->createStub(AlbumMedia::class)) implements AlbumUploadHandlerInterface {
 
       public function __construct(
         public readonly string $bundle,
@@ -82,15 +78,8 @@ class AlbumUploaderTest extends UnitTestCase {
       /**
        * {@inheritdoc}
        */
-      public function create(Request $request): AlbumMedia {
-        return $this->media;
-      }
-
-      /**
-       * {@inheritdoc}
-       */
-      public function response(AlbumMedia $media): array {
-        return ['handler' => $this->bundle];
+      public function handle(Request $request): AlbumUploadResult {
+        return new AlbumUploadResult($this->media, ['handler' => $this->bundle]);
       }
 
     };

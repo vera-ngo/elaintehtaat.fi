@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\elaintehtaat\Album;
 
-use Drupal\elaintehtaat\Entity\AlbumMedia;
+use Drupal\elaintehtaat\Album\DTO\AlbumUploadResult;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -26,19 +26,12 @@ interface AlbumUploadHandlerInterface {
   /**
    * Creates one media item from the request.
    *
-   * @throws \Drupal\elaintehtaat\Album\AlbumUploadException
-   *   With a reason to show the editor. No media or file is left behind,
-   *   except a Bunny video created when the media was saved: deleting those
-   *   is left to Bunny Stream.
-   */
-  public function create(Request $request): AlbumMedia;
-
-  /**
-   * Extra keys for the JSON response about a created media item.
+   * @return \Drupal\elaintehtaat\Album\DTO\AlbumUploadResult
+   *   The media item, with any extra keys for the JSON response about it.
    *
-   * @return array<string, mixed>
-   *   The keys and values to add.
+   * @throws \Drupal\elaintehtaat\Album\AlbumUploadException
+   *   With a reason to show the editor. No media or file is left behind.
    */
-  public function response(AlbumMedia $media): array;
+  public function handle(Request $request): AlbumUploadResult;
 
 }

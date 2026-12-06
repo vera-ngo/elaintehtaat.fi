@@ -7,7 +7,7 @@ namespace Drupal\elaintehtaat\Album;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
-use Drupal\elaintehtaat\Entity\AlbumMedia;
+use Drupal\elaintehtaat\Album\DTO\AlbumUploadResult;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -56,22 +56,10 @@ final class AlbumUploader {
    * @throws \InvalidArgumentException
    *   If uploads cannot be made of the type.
    *
-   * @see \Drupal\elaintehtaat\Album\AlbumUploadHandlerInterface::create()
+   * @see \Drupal\elaintehtaat\Album\AlbumUploadHandlerInterface::handle()
    */
-  public function create(string $bundle, Request $request): AlbumMedia {
-    return $this->handler($bundle)->create($request);
-  }
-
-  /**
-   * Extra keys for the JSON response about a created media item.
-   *
-   * @return array<string, mixed>
-   *   The keys and values to add.
-   *
-   * @see \Drupal\elaintehtaat\Album\AlbumUploadHandlerInterface::response()
-   */
-  public function response(AlbumMedia $media): array {
-    return $this->handler($media->bundle())->response($media);
+  public function handle(string $bundle, Request $request): AlbumUploadResult {
+    return $this->handler($bundle)->handle($request);
   }
 
   /**

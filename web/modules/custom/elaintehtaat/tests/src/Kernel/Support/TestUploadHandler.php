@@ -6,7 +6,7 @@ namespace Drupal\Tests\elaintehtaat\Kernel\Support;
 
 use Drupal\elaintehtaat\Album\AlbumUploadException;
 use Drupal\elaintehtaat\Album\AlbumUploadHandlerInterface;
-use Drupal\elaintehtaat\Entity\AlbumMedia;
+use Drupal\elaintehtaat\Album\DTO\AlbumUploadResult;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\file\Entity\File;
 use Drupal\media\Entity\Media;
@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * An upload handler that does what the test tells it to.
  *
- * The request's "outcome" field picks what create() does: "ok" creates an
+ * The request's "outcome" field picks what handle() does: "ok" creates an
  * image media item, "fail" and "retry" throw an AlbumUploadException that is
  * not or is retryable, and "crash" throws some other exception.
  */
@@ -33,20 +33,13 @@ final class TestUploadHandler implements AlbumUploadHandlerInterface {
   /**
    * {@inheritdoc}
    */
-  public function create(Request $request): AlbumMedia {
+  public function handle(Request $request): AlbumUploadResult {
     return match ($request->request->get('outcome', 'ok')) {
       'fail' => throw new AlbumUploadException('Not this file.'),
       'retry' => throw new AlbumUploadException('Try again.', TRUE),
       'crash' => throw new \RuntimeException('Internal detail.'),
-      default => $this->image(),
+      default => new AlbumUploadResult($this->image(), ['extra' => 'value']),
     };
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function response(AlbumMedia $media): array {
-    return ['extra' => 'value'];
   }
 
   /**

@@ -61,7 +61,8 @@ class VideoUploadHandlerTest extends KernelTestBase {
   public function testCreate(): void {
     $this->mockHttpClient($this->getFixtureResponse('createVideo'));
 
-    $media = $this->handler()->create($this->request('Kissa leikkii.mp4'));
+    $result = $this->handler()->handle($this->request('Kissa leikkii.mp4'));
+    $media = $result->media;
 
     $this->assertInstanceOf(Video::class, $media);
     $this->assertFalse($media->isNew());
@@ -74,7 +75,7 @@ class VideoUploadHandlerTest extends KernelTestBase {
 
     $this->assertSame(
       ['signatureUrl' => '/media/' . $media->id() . '/upload/signature'],
-      $this->handler()->response($media),
+      $result->data,
     );
   }
 
@@ -85,7 +86,7 @@ class VideoUploadHandlerTest extends KernelTestBase {
     $this->mockHttpClient(new Response(500, body: '{"Message": "Internal error"}'));
 
     try {
-      $this->handler()->create($this->request('Kissa leikkii.mp4'));
+      $this->handler()->handle($this->request('Kissa leikkii.mp4'));
       $this->fail('The video was created.');
     }
     catch (AlbumUploadException $e) {
@@ -99,7 +100,7 @@ class VideoUploadHandlerTest extends KernelTestBase {
    */
   public function testMissingName(): void {
     $this->expectException(AlbumUploadException::class);
-    $this->handler()->create($this->request(''));
+    $this->handler()->handle($this->request(''));
   }
 
   /**
@@ -109,7 +110,7 @@ class VideoUploadHandlerTest extends KernelTestBase {
     $this->disallowUploads();
 
     try {
-      $this->handler()->create($this->request('Kissa leikkii.mp4'));
+      $this->handler()->handle($this->request('Kissa leikkii.mp4'));
       $this->fail('The video was created.');
     }
     catch (AlbumUploadException $e) {

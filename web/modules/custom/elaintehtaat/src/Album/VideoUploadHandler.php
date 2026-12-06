@@ -7,7 +7,7 @@ namespace Drupal\elaintehtaat\Album;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
-use Drupal\elaintehtaat\Entity\AlbumMedia;
+use Drupal\elaintehtaat\Album\DTO\AlbumUploadResult;
 use Drupal\elaintehtaat\Entity\Video;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -19,6 +19,9 @@ use Symfony\Component\HttpFoundation\Request;
  * browser where to get the signature to upload the file with, over TUS.
  * Bunny Stream refuses the media when its library takes no uploads, which
  * comes out as an AlbumUploadException.
+ *
+ * A failed upload may still leave behind a Bunny video created when the media
+ * was saved: deleting it is left to Bunny Stream.
  *
  * @see \Drupal\bunny_stream\Hook\BunnyStreamEntityHooks::mediaPresave()
  * @see \Drupal\bunny_stream\Controller\UploadController::signature()
@@ -52,28 +55,23 @@ final class VideoUploadHandler implements AlbumUploadHandlerInterface {
   /**
    * {@inheritdoc}
    */
-  public function create(Request $request): AlbumMedia {
+  public function handle(Request $request): AlbumUploadResult {
     $name = trim((string) $request->request->get(self::NAME, ''));
     if ($name === '') {
       throw new AlbumUploadException(new TranslatableMarkup('The name of the video file is missing.'));
     }
 
     try {
-      return $this->uploads->createVideo($name);
+      $media = $this->uploads->createVideo($name);
     }
     catch (EntityStorageException $e) {
       // Bunny Stream logs why it refused.
       throw new AlbumUploadException(new TranslatableMarkup('Bunny Stream could not create the video. Try again later.'), previous: $e);
     }
-  }
 
-  /**
-   * {@inheritdoc}
-   */
-  public function response(AlbumMedia $media): array {
-    return [
+    return new AlbumUploadResult($media, [
       'signatureUrl' => Url::fromRoute(self::SIGNATURE_ROUTE, ['media' => $media->id()])->toString(),
-    ];
+    ]);
   }
 
 }

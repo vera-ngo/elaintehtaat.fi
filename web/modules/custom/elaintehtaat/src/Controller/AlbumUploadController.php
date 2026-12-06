@@ -54,7 +54,7 @@ final class AlbumUploadController implements ContainerInjectionInterface {
    */
   public function upload(string $bundle, Request $request): JsonResponse {
     try {
-      $media = $this->uploader->create($bundle, $request);
+      $result = $this->uploader->handle($bundle, $request);
     }
     catch (AlbumUploadException $e) {
       $status = $e->isRetryable() ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY;
@@ -65,11 +65,12 @@ final class AlbumUploadController implements ContainerInjectionInterface {
       return $this->error((string) $this->t('The file could not be uploaded because of an error on the server.'), Response::HTTP_INTERNAL_SERVER_ERROR, FALSE);
     }
 
+    $media = $result->media;
     return new JsonResponse([
       'mid' => (int) $media->id(),
       'name' => (string) $media->label(),
       'thumbnailUrl' => $this->thumbnailUrl($media),
-    ] + $this->uploader->response($media));
+    ] + $result->data);
   }
 
   /**
