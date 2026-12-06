@@ -31,6 +31,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * processor, which adds every referencing entity regardless of bundle and
  * status.
  *
+ * Media is shown to visitors only when the album it is shown under is
+ * published, so the processor also leaves out of the index every item without
+ * a published album: media in a draft album or in no album at all, such as a
+ * fresh upload whose album has not been saved yet. The media's own status is
+ * left to the "entity_status" processor.
+ *
  * The property is an entity property rather than a set of flat scalar ones
  * because facets needs it: TranslateEntityProcessor only accepts a facet whose
  * field resolves to an entity reference, and it is what turns the indexed term
@@ -45,9 +51,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 #[SearchApiProcessor(
   id: 'elaintehtaat_album_data',
   label: new TranslatableMarkup('Album data'),
-  description: new TranslatableMarkup('Lets media items be indexed by the fields of the published albums holding them.'),
+  description: new TranslatableMarkup('Lets media items be indexed by the fields of the published albums holding them, and leaves out media without one.'),
   stages: [
     'add_properties' => 0,
+    'alter_items' => 0,
   ],
 )]
 final class AlbumData extends ProcessorPluginBase {
@@ -144,10 +151,8 @@ final class AlbumData extends ProcessorPluginBase {
     }
 
     $langcode = $item->getLanguage();
-    // The status of the indexed translation decides, not any translation's:
-    // status is translatable on nodes.
-    $album = $this->albumLookup->albumOf($media, $langcode);
-    $albums = $album !== NULL && $album->isPublished() ? [$album] : [];
+    $album = $this->publishedAlbumOf($media, $langcode);
+    $albums = $album !== NULL ? [$album] : [];
 
     // A field on the album itself, with nothing nested under it, gets the
     // album entities, the way Views fields want them.
@@ -161,6 +166,37 @@ final class AlbumData extends ProcessorPluginBase {
     foreach ($albums as $album) {
       $this->getFieldsHelper()->extractFields($album->getTypedData(), $to_extract, $langcode);
     }
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Leaves out the items that no published album holds.
+   */
+  public function alterIndexedItems(array &$items): void {
+    foreach ($items as $item_id => $item) {
+      try {
+        $media = $item->getOriginalObject()->getValue();
+      }
+      catch (SearchApiException) {
+        continue;
+      }
+      if ($media instanceof MediaInterface && $this->publishedAlbumOf($media, $item->getLanguage()) === NULL) {
+        unset($items[$item_id]);
+      }
+    }
+  }
+
+  /**
+   * The album holding a media item, if it is published.
+   *
+   * The status of the indexed translation decides, not any translation's:
+   * status is translatable on nodes.
+   */
+  private function publishedAlbumOf(MediaInterface $media, string $langcode): ?Album {
+    $album = $this->albumLookup->albumOf($media, $langcode);
+
+    return $album !== NULL && $album->isPublished() ? $album : NULL;
   }
 
   /**

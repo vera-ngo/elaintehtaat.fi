@@ -6,6 +6,21 @@ services:
 
   Drupal\elaintehtaat\Album\OneAlbumPerMedia: ~
 
+  Drupal\elaintehtaat\Album\AlbumUploads: ~
+
+  # Collects the services tagged elaintehtaat.album_upload_handler.
+  Drupal\elaintehtaat\Album\AlbumUploader:
+    tags:
+      - { name: service_collector, tag: elaintehtaat.album_upload_handler, call: addHandler }
+
+  Drupal\elaintehtaat\Album\ImageUploadHandler:
+    tags:
+      - { name: elaintehtaat.album_upload_handler }
+
+  Drupal\elaintehtaat\Album\VideoUploadHandler:
+    tags:
+      - { name: elaintehtaat.album_upload_handler }
+
   Drupal\elaintehtaat\Language\FallbackLanguage: ~
 
   Drupal\elaintehtaat\PathProcessor\MediaPagePathProcessor:

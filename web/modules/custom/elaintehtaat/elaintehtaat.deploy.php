@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+use Drupal\search_api\IndexInterface;
+
 /**
  * Translate the browse and projects page paths to English and Swedish.
  */
@@ -301,6 +303,22 @@ function elaintehtaat_deploy_collections_page(): string {
   }
 
   return sprintf('Moved %d and created %d collections page aliases; updated %d menu links.', $moved, $created, $links);
+}
+
+/**
+ * Re-index media, which is now indexed only while a published album holds it.
+ *
+ * Items already in the index stay there until they are indexed again: this
+ * drops published media that is in no album, or only in a draft album.
+ */
+function elaintehtaat_deploy_reindex_media_without_album(): string {
+  $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('media');
+  if (!$index instanceof IndexInterface || !$index->status()) {
+    return 'No enabled media index to re-index.';
+  }
+  $index->reindex();
+
+  return 'Queued the media index for re-indexing.';
 }
 
 /**

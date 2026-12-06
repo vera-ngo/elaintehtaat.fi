@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "982ad1fcc466f22ae97fa6940fa6326d",
+    "content-hash": "a7959953bf94dd773795f097e5bf3a50",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1177,12 +1177,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Punakettu/bunny_stream.git",
-                "reference": "c713510fbd6519a0a4d9445b04a915e022ecbddb"
+                "reference": "dcb373b865c94656a13bbb9f981334280e104edc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Punakettu/bunny_stream/zipball/c713510fbd6519a0a4d9445b04a915e022ecbddb",
-                "reference": "c713510fbd6519a0a4d9445b04a915e022ecbddb",
+                "url": "https://api.github.com/repos/Punakettu/bunny_stream/zipball/dcb373b865c94656a13bbb9f981334280e104edc",
+                "reference": "dcb373b865c94656a13bbb9f981334280e104edc",
                 "shasum": ""
             },
             "require": {
@@ -1200,7 +1200,7 @@
                 "source": "https://github.com/Punakettu/bunny_stream/tree/2.0.x",
                 "issues": "https://github.com/Punakettu/bunny_stream/issues"
             },
-            "time": "2026-10-13T20:19:13+00:00"
+            "time": "2026-12-06T01:58:07+00:00"
         },
         {
             "name": "drupal/canvas",

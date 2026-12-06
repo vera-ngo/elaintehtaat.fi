@@ -13,3 +13,15 @@ elaintehtaat.media_page:
         type: 'entity:node'
       media:
         type: 'entity:media'
+
+elaintehtaat.album_upload:
+  path: '/album/upload/{bundle}'
+  defaults:
+    _controller: '\Drupal\elaintehtaat\Controller\AlbumUploadController::upload'
+  methods: [POST]
+  requirements:
+    bundle: 'image|video'
+    _entity_create_access: 'media:{bundle}'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
