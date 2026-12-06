@@ -15,7 +15,6 @@ use Drupal\Tests\elaintehtaat\Kernel\Support\TestUploadHandler;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,7 +41,7 @@ class AlbumUploadControllerTest extends ContentModelKernelTestBase {
     parent::register($container);
     $container->getDefinition(ImageUploadHandler::class)
       ->setClass(TestUploadHandler::class)
-      ->setArguments([new Reference('state'), '%app.root%']);
+      ->setArguments(['%app.root%']);
   }
 
   /**
@@ -54,7 +53,7 @@ class AlbumUploadControllerTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * Access needs create access to the type, the CSRF header and the handler.
+   * Access needs create access to the type and the CSRF header.
    */
   public function testAccess(): void {
     $editor = $this->createUser(['create image media']);
@@ -63,9 +62,6 @@ class AlbumUploadControllerTest extends ContentModelKernelTestBase {
     $this->assertTrue($this->access($editor, TRUE), 'Allowed with create access and the header.');
     $this->assertFalse($this->access($editor, FALSE), 'Denied without the CSRF header.');
     $this->assertFalse($this->access($reader, TRUE), 'Denied without create access.');
-
-    \Drupal::state()->set(TestUploadHandler::DENY, TRUE);
-    $this->assertFalse($this->access($editor, TRUE), 'Denied when the handler denies.');
   }
 
   /**

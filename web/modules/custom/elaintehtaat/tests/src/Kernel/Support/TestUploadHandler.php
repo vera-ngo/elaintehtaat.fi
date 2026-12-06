@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\elaintehtaat\Kernel\Support;
 
-use Drupal\Core\Access\AccessResult;
-use Drupal\Core\Access\AccessResultInterface;
-use Drupal\Core\Session\AccountInterface;
-use Drupal\Core\State\StateInterface;
 use Drupal\elaintehtaat\Album\AlbumUploadException;
 use Drupal\elaintehtaat\Album\AlbumUploadHandlerInterface;
 use Drupal\elaintehtaat\Entity\AlbumMedia;
@@ -21,26 +17,19 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * The request's "outcome" field picks what create() does: "ok" creates an
  * image media item, "fail" and "retry" throw an AlbumUploadException that is
- * not or is retryable, and "crash" throws some other exception. Access is
- * denied while the state key DENY is set.
+ * not or is retryable, and "crash" throws some other exception.
  */
 final class TestUploadHandler implements AlbumUploadHandlerInterface {
 
-  /**
-   * The state key that makes the handler deny access.
-   */
-  public const string DENY = 'elaintehtaat_test.upload_deny';
-
   public function __construct(
-    private readonly StateInterface $state,
     private readonly string $root,
   ) {}
 
   /**
    * {@inheritdoc}
    */
-  public function access(AccountInterface $account): AccessResultInterface {
-    return AccessResult::allowedIf(!$this->state->get(self::DENY, FALSE));
+  public function bundle(): string {
+    return Image::BUNDLE;
   }
 
   /**

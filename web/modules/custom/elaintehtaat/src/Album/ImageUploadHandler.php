@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\elaintehtaat\Album;
 
-use Drupal\Core\Access\AccessResult;
-use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Field\TypedData\FieldItemDataDefinition;
 use Drupal\Core\File\Exception\FileExistsException;
 use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Lock\LockAcquiringException;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\TypedDataManagerInterface;
@@ -49,8 +46,8 @@ final class ImageUploadHandler implements AlbumUploadHandlerInterface {
   /**
    * {@inheritdoc}
    */
-  public function access(AccountInterface $account): AccessResultInterface {
-    return AccessResult::allowed();
+  public function bundle(): string {
+    return Image::BUNDLE;
   }
 
   /**

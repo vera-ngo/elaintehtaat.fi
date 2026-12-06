@@ -184,17 +184,17 @@ everything the types share and hands the rest to a per-type handler.
   GET could create media in a logged-in editor's name.
 - Access, all required:
   - `_entity_create_access: 'media:{bundle}'`; core fills in `{bundle}` from
-    the route (`EntityCreateAccessCheck`)
-  - `_custom_access: AlbumUploadController::access`, which asks the type's
-    handler (videos: the Bunny library allows uploads)
+    the route (`EntityCreateAccessCheck`). Access is permissions only: what a
+    handler cannot take (videos: a library without uploads) it refuses with an
+    `AlbumUploadException`
   - `_csrf_request_header_token: 'TRUE'`: the JS sends `X-CSRF-Token` from
     `/session/token`, as `bunny_stream.media_upload_signature` does, so no
     token goes into `drupalSettings`
 - The controller, for every type:
-  - picks the handler for `{bundle}`
-  - calls `$handler->create($request)`
+  - calls `$uploader->create($bundle, $request)`, which hands it to the
+    type's handler
   - returns `{mid, name, thumbnailUrl}` merged with
-    `$handler->response($media)`
+    `$uploader->response($media)`
   - turns an `AlbumUploadException` into a JSON error with its user-facing
     reason (HTTP 422); logs any other exception and returns a generic JSON
     error (HTTP 500), so the drop zone always gets JSON with one shape
@@ -206,8 +206,8 @@ everything the types share and hands the rest to a per-type handler.
 
 ```php
 interface AlbumUploadHandlerInterface {
-  /** Type-specific access on top of media create access. */
-  public function access(AccountInterface $account): AccessResultInterface;
+  /** The media type the handler creates. */
+  public function bundle(): string;
 
   /**
    * Creates one media item from the request.
@@ -224,25 +224,17 @@ interface AlbumUploadHandlerInterface {
 }
 ```
 
-Handlers are services, picked with a `match` in `AlbumUploadHandlers`:
-
-```php
-public function get(string $bundle): AlbumUploadHandlerInterface {
-  return match ($bundle) {
-    'image' => $this->image,
-    'video' => $this->video,
-  };
-}
-```
-
-The same service tells the form which types the user can upload (each
-handler's `access()` plus media create access), so the drop zone and the route
-agree. Two types do not need tagged services; switch to a service collector if
-a third type comes.
+Handlers are services tagged `elaintehtaat.album_upload_handler`. A
+`service_collector` hands them to `AlbumUploader::addHandler()`, which keys
+each by its `bundle()` (a second handler for the same type is refused). The
+controller and the form talk only to `AlbumUploader`, which picks the handler:
+`create($bundle, $request)`, `response($media)` (by the media's bundle) and
+`uploadUrls($account)` (the types with a handler that the user has media create
+access to, as the route checks). A new type needs only a tagged handler (and
+the route's `bundle` requirement).
 
 `ImageUploadHandler`:
 
-- `access()`: allowed
 - `create()`:
   - no file in the request (over `post_max_size`): exception
   - creates the field's upload directory (`prepareDirectory(...,
@@ -267,11 +259,11 @@ a third type comes.
 
 `VideoUploadHandler`:
 
-- `access()`: the video type's Bunny library allows uploads
-  (`BunnyStreamLibraryInterface::isUploadAllowed()`)
 - `create()`: no file is posted; the request carries the file name. Calls
-  `AlbumUploads::createVideo()`. If Bunny refuses to create the video
-  (`EntityStorageException` from the presave), throws, and no media exists.
+  `AlbumUploads::createVideo()`. A library that takes no uploads fails
+  bunny_stream's validation of the pending upload; if Bunny refuses to create
+  the video (`EntityStorageException` from the presave), likewise. Either
+  throws an `AlbumUploadException`, and no media exists.
 - `response()`: `signatureUrl`, the `bunny_stream.media_upload_signature` URL
   for the new media
 - The browser then uploads the file with `Drupal.bunnyStream.upload()` (see
@@ -369,7 +361,7 @@ add the **Add images and videos** drop zone, shown only to users who can upload
 at least one type and **not on translation forms** (the media field is shared
 between translations), with
 the upload URL of each type the user may upload in `drupalSettings` (from
-`AlbumUploadHandlers`). The drop zone's text and `accept` attribute follow what
+`AlbumUploader`). The drop zone's text and `accept` attribute follow what
 is enabled.
 
 No submit handler: the album save needs nothing extra.
@@ -418,8 +410,8 @@ what name); the JS API above is the piece other sites can build that on.
 
 Order: `bunny_stream` first (release or a pinned commit of the fork), then the
 site's video path requires it in `composer.json`. Settle open question 3 before
-the `bunny_stream` merge request, since it may change the video handler's
-access check.
+the `bunny_stream` merge request, since it may change how the video handler
+refuses uploads.
 
 ## Files to add or change
 
@@ -428,14 +420,14 @@ access check.
 | `config/sync/views.view.recent_media.yml`                                                                              | Album relationship and status filter                            |
 | `src/Plugin/search_api/processor/AlbumData.php` (or a new processor), `config/sync/search_api.index.media.yml`         | Leave out media without a published album                       |
 | `src/Controller/AlbumUploadController.php`                                                                             | New: the generic upload endpoint                                |
-| `src/Album/AlbumUploadHandlerInterface.php`, `src/Album/AlbumUploadHandlers.php`, `src/Album/AlbumUploadException.php` | New: handler contract, the `match`, the user-facing error       |
+| `src/Album/AlbumUploadHandlerInterface.php`, `src/Album/AlbumUploader.php`, `src/Album/AlbumUploadException.php`       | New: handler contract, the uploader, the user-facing error      |
 | `src/Album/ImageUploadHandler.php`                                                                                     | New: image upload                                               |
 | `src/Album/AlbumUploads.php`                                                                                           | New: media creation                                             |
 | `src/Hook/AlbumUploadHooks.php`                                                                                        | New: album form alter                                           |
 | `elaintehtaat.routing.yml`                                                                                             | The upload route                                                |
 | `elaintehtaat.libraries.yml`                                                                                           | New: `album_upload` JS and CSS                                  |
 | `js/album-upload.js`, `css/album-upload.css`                                                                           | New: drop zone, queues, widget hand-off                         |
-| `elaintehtaat.services.yml`                                                                                            | Register `AlbumUploads`, `AlbumUploadHandlers` and the handlers |
+| `elaintehtaat.services.yml`                                                                                            | Register `AlbumUploads`, `AlbumUploader` and the handlers       |
 | `src/Album/VideoUploadHandler.php`                                                                                     | New: video upload; `video` added to the route requirement       |
 | `composer.json`                                                                                                        | Require the `bunny_stream` version with the uploader API        |
 
@@ -472,7 +464,7 @@ Kernel tests on `ContentModelKernelTestBase`, unless noted:
     user** (no `administer media`), on the first save and on a later one
 - `AlbumUploadControllerTest` (generic part, with a test handler)
   - access: denied without media create access for `{bundle}`, without the
-    CSRF header, or when the handler denies; an unknown bundle is a 404
+    CSRF header; an unknown bundle is a 404
   - a GET request gets a 405 and creates nothing
   - an `AlbumUploadException` becomes a 422 JSON error with its reason; any
     other exception becomes a generic 500 JSON error and is logged
@@ -494,7 +486,8 @@ Kernel tests on `ContentModelKernelTestBase`, unless noted:
   `HttpClientMockTrait` fixtures
   - `createVideo()` creates published video media with the Bunny GUID, and
     nothing when Bunny fails
-  - access follows the library's upload setting
+  - a library that takes no uploads throws, and no media or Bunny request is
+    made
   - returns the signature URL; a Bunny error throws and leaves no media
 - `AlbumUploadFormTest`
   - the drop zone is on the add and edit forms for editors, with the URLs of
@@ -532,12 +525,9 @@ Where the implementation differs from or adds to the design above:
 - `AlbumUploads::createImage(FileInterface $file, string $file_name)` takes
   the file name as the browser sent it, since a same-named upload is stored
   renamed (`DSC_0042_0.jpg`) but should still be named `DSC_0042`.
-- `AlbumUploadHandlers` takes its handlers as `AlbumUploadHandlerInterface`,
-  wired by name in `elaintehtaat.services.yml`, so `AlbumUploadControllerTest`
-  can swap in a test handler (`tests/src/Kernel/Support/TestUploadHandler.php`).
-- `VideoUploadHandler::access()` also requires the `bunny_stream/uploader`
-  library. Until `composer.lock` pins a `bunny_stream` with it, videos are
-  simply not offered, so the site side can merge before the fork is released.
+- `AlbumUploader` collects its handlers as `AlbumUploadHandlerInterface`, so
+  `AlbumUploadControllerTest` can swap the class of the image handler's
+  service for a test handler (`tests/src/Kernel/Support/TestUploadHandler.php`).
 - The drop zone is left out of translation forms with
   `ContentEntityForm::isDefaultFormLangcode()`.
 - The hand-off is confirmed by checking that the widget's selection inputs

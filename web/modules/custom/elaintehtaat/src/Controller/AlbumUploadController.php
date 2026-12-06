@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\elaintehtaat\Controller;
 
-use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Utility\Error;
 use Drupal\elaintehtaat\Album\AlbumUploadException;
-use Drupal\elaintehtaat\Album\AlbumUploadHandlers;
+use Drupal\elaintehtaat\Album\AlbumUploader;
 use Drupal\elaintehtaat\Entity\AlbumMedia;
 use Drupal\image\ImageStyleInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,20 +20,17 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Creates one media item from a file the album form uploads.
+ * Creates media item from a file the album form uploads.
  *
- * The album form sends each file in a request of its own and hands the media
- * IDs it gets back to the media library widget. The media is created
- * published: it is shown only once a published album holds it.
+ * The media is created published.
  *
- * Every response is JSON of one of two shapes, so the drop zone handles them
- * all the same way:
+ * Every response is JSON of one of two shapes:
  * - success: {mid, name, thumbnailUrl} and the type's own keys
  * - failure: {error, retryable}, with HTTP 409 when sending the same file
  *   again may succeed, 422 for any other reason the editor can be told, and
- *   500 for anything else, which is logged.
+ *   500 for anything else.
  *
- * @see \Drupal\elaintehtaat\Album\AlbumUploadHandlerInterface
+ * @see \Drupal\elaintehtaat\Album\AlbumUploader
  */
 final class AlbumUploadController implements ContainerInjectionInterface {
 
@@ -48,28 +43,18 @@ final class AlbumUploadController implements ContainerInjectionInterface {
   public const string THUMBNAIL_STYLE = 'media_library';
 
   public function __construct(
-    private readonly AlbumUploadHandlers $handlers,
+    private readonly AlbumUploader $uploader,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly FileUrlGeneratorInterface $fileUrlGenerator,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
   /**
-   * Checks the access of the type's handler.
-   *
-   * Access to create media of the type is checked by the route.
-   */
-  public function access(string $bundle, AccountInterface $account): AccessResultInterface {
-    return $this->handlers->get($bundle)->access($account);
-  }
-
-  /**
    * Creates the media item and describes it.
    */
   public function upload(string $bundle, Request $request): JsonResponse {
-    $handler = $this->handlers->get($bundle);
     try {
-      $media = $handler->create($request);
+      $media = $this->uploader->create($bundle, $request);
     }
     catch (AlbumUploadException $e) {
       $status = $e->isRetryable() ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY;
@@ -84,7 +69,7 @@ final class AlbumUploadController implements ContainerInjectionInterface {
       'mid' => (int) $media->id(),
       'name' => (string) $media->label(),
       'thumbnailUrl' => $this->thumbnailUrl($media),
-    ] + $handler->response($media));
+    ] + $this->uploader->response($media));
   }
 
   /**

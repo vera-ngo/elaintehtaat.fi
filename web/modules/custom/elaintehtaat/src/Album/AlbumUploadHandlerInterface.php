@@ -4,26 +4,21 @@ declare(strict_types=1);
 
 namespace Drupal\elaintehtaat\Album;
 
-use Drupal\Core\Access\AccessResultInterface;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\elaintehtaat\Entity\AlbumMedia;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Creates media of one type from a file the album form uploads.
  *
- * The upload endpoint does what all types share, such as access to create the
- * media and the JSON response, and hands the rest to the handler of the type.
- *
- * @see \Drupal\elaintehtaat\Album\AlbumUploadHandlers
+ * @see \Drupal\elaintehtaat\Album\AlbumUploader
  * @see \Drupal\elaintehtaat\Controller\AlbumUploadController
  */
 interface AlbumUploadHandlerInterface {
 
   /**
-   * Type-specific access, on top of access to create media of the type.
+   * The media type the handler creates.
    */
-  public function access(AccountInterface $account): AccessResultInterface;
+  public function bundle(): string;
 
   /**
    * Creates one media item from the request.

@@ -9,7 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
-use Drupal\elaintehtaat\Album\AlbumUploadHandlers;
+use Drupal\elaintehtaat\Album\AlbumUploader;
 use Drupal\elaintehtaat\Album\VideoUploadHandler;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
@@ -53,7 +53,7 @@ final class AlbumUploadHooks {
   ];
 
   public function __construct(
-    private readonly AlbumUploadHandlers $handlers,
+    private readonly AlbumUploader $uploader,
     private readonly AccountInterface $currentUser,
   ) {}
 
@@ -76,7 +76,7 @@ final class AlbumUploadHooks {
       return;
     }
 
-    $urls = $this->handlers->uploadUrls($this->currentUser);
+    $urls = $this->uploader->uploadUrls($this->currentUser);
     if ($urls === []) {
       return;
     }

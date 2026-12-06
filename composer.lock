@@ -1177,12 +1177,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Punakettu/bunny_stream.git",
-                "reference": "3f9f25b0fc70c2a5cc44a1f8bded42db899705c5"
+                "reference": "dcb373b865c94656a13bbb9f981334280e104edc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Punakettu/bunny_stream/zipball/3f9f25b0fc70c2a5cc44a1f8bded42db899705c5",
-                "reference": "3f9f25b0fc70c2a5cc44a1f8bded42db899705c5",
+                "url": "https://api.github.com/repos/Punakettu/bunny_stream/zipball/dcb373b865c94656a13bbb9f981334280e104edc",
+                "reference": "dcb373b865c94656a13bbb9f981334280e104edc",
                 "shasum": ""
             },
             "require": {
@@ -1200,7 +1200,7 @@
                 "source": "https://github.com/Punakettu/bunny_stream/tree/2.0.x",
                 "issues": "https://github.com/Punakettu/bunny_stream/issues"
             },
-            "time": "2026-12-06T01:21:04+00:00"
+            "time": "2026-12-06T01:58:07+00:00"
         },
         {
             "name": "drupal/canvas",

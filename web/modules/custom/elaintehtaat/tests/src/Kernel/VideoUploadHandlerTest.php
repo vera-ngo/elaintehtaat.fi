@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
 use Drupal\elaintehtaat\Album\AlbumUploadException;
-use Drupal\elaintehtaat\Album\AlbumUploadHandlers;
 use Drupal\elaintehtaat\Album\VideoUploadHandler;
 use Drupal\elaintehtaat\Entity\Video;
 use Drupal\media\Entity\Media;
@@ -104,18 +103,20 @@ class VideoUploadHandlerTest extends KernelTestBase {
   }
 
   /**
-   * Videos can be uploaded only to a library that takes uploads.
+   * A library that takes no uploads refuses the video, and no media is left.
    */
-  public function testAccessFollowsTheLibrary(): void {
-    $account = $this->container->get('current_user');
-    $handlers = $this->container->get(AlbumUploadHandlers::class);
-
-    $this->assertTrue($this->handler()->access($account)->isAllowed());
-    $this->assertArrayHasKey(Video::BUNDLE, $handlers->uploadUrls($account));
-
+  public function testLibraryWithoutUploads(): void {
     $this->disallowUploads();
-    $this->assertFalse($this->handler()->access($account)->isAllowed());
-    $this->assertArrayNotHasKey(Video::BUNDLE, $handlers->uploadUrls($account));
+
+    try {
+      $this->handler()->create($this->request('Kissa leikkii.mp4'));
+      $this->fail('The video was created.');
+    }
+    catch (AlbumUploadException $e) {
+      $this->assertFalse($e->isRetryable());
+    }
+    $this->assertSame([], Media::loadMultiple());
+    $this->assertSame([], $this->getHttpRequests(), 'Bunny was not asked to create a video.');
   }
 
   /**

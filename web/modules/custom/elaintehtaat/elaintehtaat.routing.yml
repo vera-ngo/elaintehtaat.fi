@@ -22,7 +22,6 @@ elaintehtaat.album_upload:
   requirements:
     bundle: 'image|video'
     _entity_create_access: 'media:{bundle}'
-    _custom_access: '\Drupal\elaintehtaat\Controller\AlbumUploadController::access'
     _csrf_request_header_token: 'TRUE'
   options:
     no_cache: TRUE
