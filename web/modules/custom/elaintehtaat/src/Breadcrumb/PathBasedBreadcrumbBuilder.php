@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * The current page is appended as an unlinked last item, as in the design.
  *
  * Core walks the raw request path, so on a language-prefixed URL such as
- * /en/project/album it also visits /en. Inbound processing turns that into
+ * /en/collection/album it also visits /en. Inbound processing turns that into
  * "/", then into the configured front page, and finally into the front page's
  * system path. Core only excludes the configured front page path itself, so
  * the front page shows up as a crumb between Home and the first real parent.

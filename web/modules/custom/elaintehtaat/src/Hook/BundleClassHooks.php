@@ -8,7 +8,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
-use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Collection;
 use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Entity\Video;
 
@@ -25,7 +25,7 @@ final class BundleClassHooks {
     $classes = [
       'node' => [
         Album::BUNDLE => Album::class,
-        Project::BUNDLE => Project::class,
+        Collection::BUNDLE => Collection::class,
       ],
       'media' => [
         Image::BUNDLE => Image::class,

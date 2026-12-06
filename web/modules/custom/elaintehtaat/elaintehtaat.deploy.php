@@ -259,6 +259,51 @@ function elaintehtaat_deploy_media_publisher(array &$sandbox): string {
 }
 
 /**
+ * Move the projects page aliases and menu links to the collections page.
+ */
+function elaintehtaat_deploy_collections_page(): string {
+  // The view's path changed from /projektit to /kokoelmat.
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $alias_storage = $entity_type_manager->getStorage('path_alias');
+  $aliases = ['en' => '/collections', 'sv' => '/kollektioner'];
+  $moved = 0;
+  foreach ($alias_storage->loadByProperties(['path' => '/projektit']) as $alias) {
+    $langcode = $alias->language()->getId();
+    if (isset($aliases[$langcode])) {
+      $alias->setPath('/kokoelmat')->setAlias($aliases[$langcode])->save();
+      $moved++;
+    }
+    else {
+      $alias->delete();
+    }
+  }
+  $created = _elaintehtaat_create_path_aliases(['/kokoelmat' => $aliases]);
+
+  $titles = [
+    'en' => ['Projects' => 'Collections'],
+    'fi' => ['Projektit' => 'Kokoelmat'],
+    'sv' => ['Projektit' => 'Kollektioner', 'Projekt' => 'Kollektioner'],
+  ];
+  $links = 0;
+  $link_storage = $entity_type_manager->getStorage('menu_link_content');
+  /** @var \Drupal\menu_link_content\MenuLinkContentInterface $link */
+  foreach ($link_storage->loadByProperties(['link.uri' => 'internal:/projektit']) as $link) {
+    foreach (array_keys($link->getTranslationLanguages()) as $langcode) {
+      $translation = $link->getTranslation($langcode);
+      $translation->set('link', ['uri' => 'internal:/kokoelmat'] + $translation->get('link')->first()->getValue());
+      $title = $translation->getTitle();
+      if (isset($titles[$langcode][$title])) {
+        $translation->set('title', $titles[$langcode][$title]);
+      }
+    }
+    $link->save();
+    $links++;
+  }
+
+  return sprintf('Moved %d and created %d collections page aliases; updated %d menu links.', $moved, $created, $links);
+}
+
+/**
  * Creates the path aliases that do not exist yet.
  *
  * @param array<string, array<string, string>> $aliases

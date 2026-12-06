@@ -15,11 +15,11 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 class KeyNumbersBlockTest extends ContentModelKernelTestBase {
 
   /**
-   * Counts only published albums, media and projects, and changes with them.
+   * Counts only published albums, media and collections, and changes with them.
    */
   public function testCountsPublishedContent(): void {
     $this->createNodes('album', published: 2, unpublished: 1);
-    $this->createNodes('project', published: 1, unpublished: 1);
+    $this->createNodes('collection', published: 1, unpublished: 1);
     // Other node types are not part of the archive and must not be counted.
     $this->createNodes('other', published: 3, unpublished: 0);
     $this->createImageMedia('First');
@@ -33,9 +33,9 @@ class KeyNumbersBlockTest extends ContentModelKernelTestBase {
     $this->assertSame([
       ['value' => 2, 'label' => 'albums'],
       ['value' => 2, 'label' => 'media'],
-      ['value' => 1, 'label' => 'project'],
+      ['value' => 1, 'label' => 'collection'],
     ], $build['#props']['items']);
-    $this->assertEqualsCanonicalizing(['node_list:album', 'node_list:project', 'media_list'], $build['#cache']['tags']);
+    $this->assertEqualsCanonicalizing(['node_list:album', 'node_list:collection', 'media_list'], $build['#cache']['tags']);
   }
 
   /**

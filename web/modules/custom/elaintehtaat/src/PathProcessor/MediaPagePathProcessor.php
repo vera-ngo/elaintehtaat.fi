@@ -14,8 +14,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Gives media pages pretty URLs nested under their album alias.
  *
  * The media page route is /node/{album}/media/{media}. Albums already have a
- * pathauto alias of the form /<project>/<album>, so a media page is exposed as
- * /<project>/<album>/<media id> without storing any aliases of its own.
+ * pathauto alias of the form /<collection>/<album>, so a media page is exposed
+ * as /<collection>/<album>/<media id> without storing any aliases of its own.
  *
  * Inbound, this runs after the core alias processor (priority 100) so it only
  * sees paths that no alias matched. Outbound, it runs before the language

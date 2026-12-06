@@ -1,0 +1,29 @@
+uuid: 476d7924-23a6-4962-b514-bc8747eeae77
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_collection
+    - node.type.album
+    - node.type.collection
+id: node.album.field_collection
+field_name: field_collection
+entity_type: node
+bundle: album
+label: Collection
+description: 'The collection this album belongs to. Album URLs are generated under the collection URL.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      collection: collection
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

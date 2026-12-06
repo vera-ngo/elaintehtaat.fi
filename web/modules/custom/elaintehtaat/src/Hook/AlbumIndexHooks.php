@@ -21,7 +21,7 @@ use Drupal\search_api\Plugin\search_api\datasource\ContentEntity;
  * the index would quietly go stale.
  *
  * Any edit to an album changes the indexed data of every item it holds — its
- * title, species, use, project, date and published status all end up on the
+ * title, species, use, collection, date and published status all end up on the
  * items — so the whole album is re-indexed rather than the changed field
  * worked out. Albums hold tens of items.
  *

@@ -1,0 +1,12 @@
+label: Kokoelmat
+description: 'Viimeisimmät kokoelmat'
+display:
+  default:
+    display_options:
+      title: Kokoelmat
+  block_1:
+    display_options:
+      block_description: Kokoelmat
+  page_1:
+    display_options:
+      title: Kokoelmat

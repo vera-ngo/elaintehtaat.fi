@@ -13,18 +13,18 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Utility\Token;
 use Drupal\elaintehtaat\Album\AlbumLookup;
 use Drupal\elaintehtaat\Entity\Album;
-use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Collection;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 
 /**
- * Feeds the meta tags of albums, projects and media pages.
+ * Feeds the meta tags of albums, collections and media pages.
  *
  * Metatag only knows the entity of canonical entity routes, so the media page
  * hands it its media item, which picks the media defaults. The defaults then
  * need two things plain field tokens cannot reach:
- * - [node:cover], the media item an album or a project is represented by, for
- *   the share image. A project has no image of its own.
+ * - [node:cover], the media item an album or a collection is represented by,
+ *   for the share image. A collection has no image of its own.
  * - [current-page:album], the album a media page is shown in. A media item may
  *   sit in several albums, so only the route knows which one.
  *
@@ -34,7 +34,7 @@ use Drupal\node\NodeInterface;
  * front page, points at the page's alias rather than the site root.
  *
  * @see metatag.metatag_defaults.node__album
- * @see metatag.metatag_defaults.node__project
+ * @see metatag.metatag_defaults.node__collection
  * @see metatag.metatag_defaults.media
  */
 final class MetatagHooks {
@@ -96,7 +96,7 @@ final class MetatagHooks {
         'node' => [
           'cover' => [
             'name' => $this->t('Cover'),
-            'description' => $this->t('The media item an album is represented by (its first published item), or a project (the cover of its newest album).'),
+            'description' => $this->t('The media item an album is represented by (its first published item), or a collection (the cover of its newest album).'),
             'type' => 'media',
           ],
         ],
@@ -169,19 +169,19 @@ final class MetatagHooks {
   }
 
   /**
-   * The media item an album or a project is represented by.
+   * The media item an album or a collection is represented by.
    */
   private function cover(NodeInterface $node, BubbleableMetadata $bubbleable_metadata): ?MediaInterface {
     if ($node instanceof Album) {
       return $this->albumCover($node, $bubbleable_metadata);
     }
-    if (!$node instanceof Project) {
+    if (!$node instanceof Collection) {
       return NULL;
     }
 
-    // Saving any album may add it to this project or take it out again.
+    // Saving any album may add it to this collection or take it out again.
     $bubbleable_metadata->addCacheTags(['node_list:album']);
-    foreach ($this->albumLookup->albumsOfProject($node) as $album) {
+    foreach ($this->albumLookup->albumsOfCollection($node) as $album) {
       $bubbleable_metadata->addCacheableDependency($album);
       $cover = $this->albumCover($album, $bubbleable_metadata);
       if ($cover !== NULL) {

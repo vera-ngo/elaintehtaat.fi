@@ -23,5 +23,5 @@ visibility:
     negate: true
     pages: |-
       /selaa
-      /projektit
+      /kokoelmat
       /albumit

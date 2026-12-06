@@ -152,14 +152,14 @@
 
 /*
  * The recent albums on the front page, the albums index page and the albums of
- * a project follow the "Featured" media columns: three columns, and four on very large screens.
+ * a collection follow the "Featured" media columns: three columns, and four on very large screens.
  *
  * @see featured.css
  */
 @media (min-width: 1081px) {
   .view-id-albums.view-display-id-block_1 .view-content,
   .view-id-albums.view-display-id-page_1 .view-content,
-  .view-id-project_albums.view-display-id-block_1 .view-content {
+  .view-id-collection_albums.view-display-id-block_1 .view-content {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -167,7 +167,7 @@
 @media (min-width: 1800px) {
   .view-id-albums.view-display-id-block_1 .view-content,
   .view-id-albums.view-display-id-page_1 .view-content,
-  .view-id-project_albums.view-display-id-block_1 .view-content {
+  .view-id-collection_albums.view-display-id-block_1 .view-content {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

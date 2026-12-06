@@ -25,7 +25,7 @@ props:
       title: Close URL
       description: Where the close button leads, normally the album page.
       examples:
-        - /project/album
+        - /collection/album
     prev_url:
       type: string
       title: Previous URL
@@ -68,13 +68,13 @@ props:
     album_url:
       type: string
       title: Album URL
-    project_title:
+    collection_title:
       type: string
-      title: Project title
-    project_lang:
+      title: Collection title
+    collection_lang:
       type: string
-      title: Project title language
-      description: Langcode of the project title when it is not in the page's language, or empty.
+      title: Collection title language
+      description: Langcode of the collection title when it is not in the page's language, or empty.
     species:
       type: array
       title: Species

@@ -129,23 +129,23 @@ class ElaintehtaatThemeHooks {
   /**
    * Implements hook_preprocess_HOOK() for views_view__related_albums.
    *
-   * The view lists the other albums of the project the viewed album belongs
-   * to. The section header names that project and links to it, so pass the
-   * project node (in the current language) to the template. The block varies
-   * by URL, and the rows already carry the project's cache tags through the
-   * project label formatter.
+   * The view lists the other albums of the collection the viewed album belongs
+   * to. The section header names that collection and links to it, so pass the
+   * collection node (in the current language) to the template. The block varies
+   * by URL, and the rows already carry the collection's cache tags through the
+   * collection label formatter.
    */
   #[Hook('preprocess_views_view__related_albums')]
   public function preprocessViewsViewRelatedAlbums(array &$variables): void {
-    $variables['project'] = NULL;
+    $variables['collection'] = NULL;
 
     $album = $this->routeMatch->getParameter('node');
-    if (!$album instanceof NodeInterface || !$album->hasField('field_project')) {
+    if (!$album instanceof NodeInterface || !$album->hasField('field_collection')) {
       return;
     }
-    $project = $album->get('field_project')->entity;
-    if ($project instanceof NodeInterface) {
-      $variables['project'] = $this->entityRepository->getTranslationFromContext($project);
+    $collection = $album->get('field_collection')->entity;
+    if ($collection instanceof NodeInterface) {
+      $variables['collection'] = $this->entityRepository->getTranslationFromContext($collection);
     }
   }
 

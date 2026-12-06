@@ -13,13 +13,13 @@ translations:
         value: true
     title:
       -
-        value: Projektit
+        value: Kokoelmat
     menu_name:
       -
         value: footer
     link:
       -
-        uri: 'internal:/projektit'
+        uri: 'internal:/kokoelmat'
         title: null
         options: {  }
     external:
@@ -58,13 +58,13 @@ default:
       value: true
   title:
     -
-      value: Projects
+      value: Collections
   menu_name:
     -
       value: footer
   link:
     -
-      uri: 'internal:/projektit'
+      uri: 'internal:/kokoelmat'
       title: null
       options: {  }
   external:

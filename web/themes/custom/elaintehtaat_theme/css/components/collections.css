@@ -1,0 +1,23 @@
+/**
+ * @file
+ * "Collections" index on the front page.
+ *
+ * @see templates/views/views-view--collections--block-1.html.twig
+ */
+
+.collections__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.collections__title {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  letter-spacing: -0.015em;
+}
+
+.collections__count {
+  font-size: 14px;
+}

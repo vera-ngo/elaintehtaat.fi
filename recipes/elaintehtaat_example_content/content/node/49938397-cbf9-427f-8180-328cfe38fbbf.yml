@@ -2,7 +2,7 @@ _meta:
   version: '1.0'
   entity_type: node
   uuid: 49938397-cbf9-427f-8180-328cfe38fbbf
-  bundle: project
+  bundle: collection
   default_langcode: en
 translations:
   fi:

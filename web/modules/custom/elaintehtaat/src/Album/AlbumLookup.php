@@ -6,19 +6,19 @@ namespace Drupal\elaintehtaat\Album;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\elaintehtaat\Entity\Album;
-use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Collection;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 
 /**
- * Finds the albums a media item or a project belongs to.
+ * Finds the albums a media item or a collection belongs to.
  *
- * Albums reference their media and their project, not the other way round, so
- * the only way from a media item or a project back to its albums is a reverse
- * query. A media item belongs to at most one album.
+ * Albums reference their media and their collection, not the other way round,
+ * so the only way from a media item or a collection back to its albums is a
+ * reverse query. A media item belongs to at most one album.
  *
  * @see \Drupal\elaintehtaat\Hook\MediaTileHooks
- * @see \Drupal\elaintehtaat\Hook\ProjectSummaryHooks
+ * @see \Drupal\elaintehtaat\Hook\CollectionSummaryHooks
  * @see \Drupal\elaintehtaat\Plugin\search_api\processor\AlbumData
  */
 final readonly class AlbumLookup {
@@ -74,18 +74,18 @@ final readonly class AlbumLookup {
   }
 
   /**
-   * The published albums of a project, newest first.
+   * The published albums of a collection, newest first.
    *
    * @return list<\Drupal\elaintehtaat\Entity\Album>
    *   The albums, newest album date first.
    */
-  public function albumsOfProject(Project $project): array {
+  public function albumsOfCollection(Collection $collection): array {
     $storage = $this->entityTypeManager->getStorage('node');
     $ids = $storage->getQuery()
       ->accessCheck(FALSE)
       ->condition('type', Album::BUNDLE)
       ->condition('status', NodeInterface::PUBLISHED)
-      ->condition('field_project.target_id', $project->id())
+      ->condition('field_collection.target_id', $collection->id())
       ->sort('field_date', 'DESC')
       ->sort('created', 'DESC')
       ->execute();

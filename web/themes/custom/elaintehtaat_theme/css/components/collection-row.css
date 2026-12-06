@@ -1,0 +1,102 @@
+/**
+ * @file
+ * Collection row: the teaser view mode of collection nodes.
+ *
+ * @see templates/content/node--collection--teaser.html.twig
+ */
+
+.collection-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 28px;
+  padding: 20px 4px;
+  border-top: 1px solid var(--color-line);
+  transition: background var(--transition-fast);
+}
+
+.collection-row:hover,
+.collection-row:focus-within {
+  background: var(--color-surface);
+}
+
+.collection-row__year {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-text-faint);
+}
+
+.collection-row__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* Stretch the title link over the whole row. */
+.collection-row__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.collection-row__blurb {
+  max-width: 560px;
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+
+.collection-row__blurb p:last-child {
+  margin-bottom: 0;
+}
+
+.collection-row__covers {
+  display: flex;
+  gap: 5px;
+}
+
+.collection-row__covers img {
+  width: 40px;
+  height: 30px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.collection-row__count {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  /* A floor wide enough for a three-digit count, so that the covers of every
+     row end at the same place however many albums a collection has. */
+  min-width: 104px;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+
+.collection-row:hover .collection-row__count,
+.collection-row:focus-within .collection-row__count {
+  color: var(--color-text);
+}
+
+.collection-row__chevron {
+  flex-shrink: 0;
+}
+
+/* The rows read as one divided list, so the last one is closed off too. */
+.views-row:last-child > .collection-row {
+  border-bottom: 1px solid var(--color-line);
+}
+
+@media (max-width: 720px) {
+  .collection-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+
+  .collection-row__covers {
+    display: none;
+  }
+}

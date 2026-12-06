@@ -5,7 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.teaser
     - field.storage.node.field_date
-    - field.storage.node.field_project
+    - field.storage.node.field_collection
     - node.type.album
   module:
     - datetime
@@ -14,7 +14,7 @@ dependencies:
 id: related_albums
 label: 'Related albums'
 module: views
-description: 'Other albums of the same project, shown below the album content on album pages.'
+description: 'Other albums of the same collection, shown below the album content on album pages.'
 tag: ''
 base_table: node_field_data
 base_field: nid
@@ -25,7 +25,7 @@ display:
     display_plugin: default
     position: 0
     display_options:
-      title: 'More from this project'
+      title: 'More from this collection'
       fields: {  }
       pager:
         type: some
@@ -86,7 +86,7 @@ display:
           id: nid
           table: node_field_data
           field: nid
-          relationship: reverse__node__field_project
+          relationship: reverse__node__field_collection
           group_type: group
           admin_label: 'Current album is a sibling'
           entity_type: node
@@ -278,7 +278,7 @@ display:
           id: default_langcode_1
           table: node_field_data
           field: default_langcode
-          relationship: reverse__node__field_project
+          relationship: reverse__node__field_collection
           group_type: group
           admin_label: ''
           entity_type: node
@@ -339,22 +339,22 @@ display:
           replica: false
           query_tags: {  }
       relationships:
-        field_project:
-          id: field_project
-          table: node__field_project
-          field: field_project
+        field_collection:
+          id: field_collection
+          table: node__field_collection
+          field: field_collection
           relationship: none
           group_type: group
-          admin_label: Project
+          admin_label: Collection
           plugin_id: standard
           required: true
-        reverse__node__field_project:
-          id: reverse__node__field_project
+        reverse__node__field_collection:
+          id: reverse__node__field_collection
           table: node_field_data
-          field: reverse__node__field_project
-          relationship: field_project
+          field: reverse__node__field_collection
+          relationship: field_collection
           group_type: group
-          admin_label: 'Albums of the project'
+          admin_label: 'Albums of the collection'
           plugin_id: entity_reverse
           required: true
       header: {  }
@@ -379,7 +379,7 @@ display:
       display_description: 'Placed on album pages below the main content.'
       rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
-      block_description: 'Albums of the same project'
+      block_description: 'Albums of the same collection'
       block_hide_empty: true
     cache_metadata:
       max-age: -1

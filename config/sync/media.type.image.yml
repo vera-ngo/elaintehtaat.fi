@@ -4,7 +4,7 @@ status: true
 dependencies: {  }
 id: image
 label: Image
-description: 'Image that relates to a project.'
+description: 'Image that relates to a collection.'
 source: image
 queue_thumbnail_downloads: false
 new_revision: false

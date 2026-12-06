@@ -32,7 +32,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Shows one media item of an album full screen.
  *
- * The page is reached at /<project>/<album>/<media id>.
+ * The page is reached at /<collection>/<album>/<media id>.
  *
  * @see \Drupal\elaintehtaat\PathProcessor\MediaPagePathProcessor
  */
@@ -115,10 +115,10 @@ final class MediaPageController implements ContainerInjectionInterface {
       $next_url = $this->mediaUrl($album, $items[($index + 1) % $total]);
     }
 
-    $project = $album->getProject();
-    if ($project !== NULL) {
-      $project = $this->translated($project);
-      $cache->addCacheableDependency($project);
+    $collection = $album->getCollection();
+    if ($collection !== NULL) {
+      $collection = $this->translated($collection);
+      $cache->addCacheableDependency($collection);
     }
 
     $caption = $media->getCaption()?->view(['label' => 'hidden', 'type' => 'text_default']) ?? [];
@@ -196,8 +196,8 @@ final class MediaPageController implements ContainerInjectionInterface {
         'album_title' => (string) $album->label(),
         'album_lang' => $this->fallbackLanguage->fallbackLangcode($album) ?? '',
         'album_url' => $album->toUrl()->toString(),
-        'project_title' => $project === NULL ? '' : (string) $project->label(),
-        'project_lang' => $project === NULL ? '' : ($this->fallbackLanguage->fallbackLangcode($project) ?? ''),
+        'collection_title' => $collection === NULL ? '' : (string) $collection->label(),
+        'collection_lang' => $collection === NULL ? '' : ($this->fallbackLanguage->fallbackLangcode($collection) ?? ''),
         'species' => $this->termItems($album->getSpecies(), AlbumMetaHooks::SPECIES_FACET, $cache),
         'use' => $this->termItems($album->getUse(), AlbumMetaHooks::USE_FACET, $cache),
         'author' => $author,

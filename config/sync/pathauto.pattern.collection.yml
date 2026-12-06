@@ -1,0 +1,23 @@
+uuid: 44baf516-33e2-42d1-823e-28affc91b4ae
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.collection
+  module:
+    - node
+id: collection
+label: Collection
+type: 'canonical_entities:node'
+pattern: '/[node:title]'
+selection_criteria:
+  14ba59ab-718d-48f2-81eb-917dc66eecb6:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      collection: collection
+selection_logic: and
+weight: -5
+relationships: {  }

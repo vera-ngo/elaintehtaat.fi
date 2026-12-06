@@ -18,9 +18,9 @@ use Drupal\node\NodeInterface;
 /**
  * Gathers the metadata of an album onto a card of its own.
  *
- * The date, species, use, project, publisher and licence of an album are small
- * facts that read as a block rather than as separate fields, so they are taken
- * off the album page as fields and put back as one card between the
+ * The date, species, use, collection, publisher and licence of an album are
+ * small facts that read as a block rather than as separate fields, so they are
+ * taken off the album page as fields and put back as one card between the
  * description and the media grid. The card is a display extra field, so where
  * it sits stays a matter of the view display.
  *
@@ -86,7 +86,7 @@ final class AlbumMetaHooks {
           'display' => [
             self::EXTRA_FIELD => [
               'label' => $this->t('Metadata card'),
-              'description' => $this->t('The date, species, use, project, publisher and licence of the album, as one card.'),
+              'description' => $this->t('The date, species, use, collection, publisher and licence of the album, as one card.'),
               // Between the description and the media grid.
               'weight' => 102,
               'visible' => TRUE,
@@ -161,21 +161,21 @@ final class AlbumMetaHooks {
       ];
     }
 
-    $project = $album->getProject();
-    if ($project !== NULL) {
-      $project = $this->translated($project, $cache);
+    $collection = $album->getCollection();
+    if ($collection !== NULL) {
+      $collection = $this->translated($collection, $cache);
       $items = [[
-        'text' => (string) $project->label(),
-        'url' => $project->toUrl()->toString(),
+        'text' => (string) $collection->label(),
+        'url' => $collection->toUrl()->toString(),
       ],
       ];
-      // The album dates the project the way the album card does.
+      // The album dates the collection the way the album card does.
       $year = $album->getYear();
       if ($year !== NULL) {
         $items[] = ['text' => $year];
       }
       $rows[] = [
-        'label' => (string) $this->t('Project'),
+        'label' => (string) $this->t('Collection'),
         'items' => $items,
         'separator' => ' · ',
       ];

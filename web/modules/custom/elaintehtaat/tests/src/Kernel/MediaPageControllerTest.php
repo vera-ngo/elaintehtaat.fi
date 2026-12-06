@@ -9,7 +9,7 @@ use Drupal\elaintehtaat\Controller\MediaPageController;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
 use Drupal\elaintehtaat\Entity\Licence;
-use Drupal\elaintehtaat\Entity\Project;
+use Drupal\elaintehtaat\Entity\Collection;
 use Drupal\elaintehtaat\Entity\Publisher;
 use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
 use Drupal\media\MediaInterface;
@@ -34,9 +34,9 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
   ];
 
   /**
-   * The project node.
+   * The collection node.
    */
-  protected Project $project;
+  protected Collection $collection;
 
   /**
    * The album node.
@@ -88,7 +88,7 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
 
     $this->setUpCurrentUser(permissions: ['access content', 'view media']);
 
-    $this->project = $this->createProject(['title' => 'Tehotuotanto']);
+    $this->collection = $this->createCollection(['title' => 'Tehotuotanto']);
 
     $this->media = [
       $this->createImageMedia('Kuva 1'),
@@ -106,7 +106,7 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
 
     $this->album = $this->createAlbum([
       'title' => 'Sikala 2024',
-      'field_project' => $this->project,
+      'field_collection' => $this->collection,
       'field_species' => [$this->species],
       'field_use' => [$this->use],
       'field_album_media' => [$this->media[0], $this->hidden, $this->media[1], $this->media[2]],
@@ -130,7 +130,7 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
     $this->assertSame($this->album->toUrl()->toString(), $props['close_url']);
     $this->assertSame($this->album->toUrl()->toString(), $props['album_url']);
     $this->assertSame('Sikala 2024', $props['album_title']);
-    $this->assertSame('Tehotuotanto', $props['project_title']);
+    $this->assertSame('Tehotuotanto', $props['collection_title']);
     $this->assertSame('Jane Doe', $props['author']);
     $this->assertSame('Vera', $props['publisher']);
     $this->assertSame('https://vera.example/', $props['publisher_url']);
@@ -318,7 +318,7 @@ class MediaPageControllerTest extends ContentModelKernelTestBase {
     $account = $this->container->get('current_user');
 
     $this->assertTrue($controller->access($this->album, $this->media[0], $account)->isAllowed());
-    $this->assertFalse($controller->access($this->project, $this->media[0], $account)->isAllowed());
+    $this->assertFalse($controller->access($this->collection, $this->media[0], $account)->isAllowed());
     $this->assertFalse($controller->access($this->album, $this->hidden, $account)->isAllowed());
   }
 

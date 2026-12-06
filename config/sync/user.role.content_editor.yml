@@ -5,7 +5,7 @@ dependencies:
   config:
     - media.type.image
     - node.type.album
-    - node.type.project
+    - node.type.collection
     - taxonomy.vocabulary.licence
     - taxonomy.vocabulary.publisher
     - taxonomy.vocabulary.species
@@ -45,7 +45,7 @@ permissions:
   - 'create canvas_page'
   - 'create image media'
   - 'create media'
-  - 'create project content'
+  - 'create collection content'
   - 'create terms in licence'
   - 'create terms in publisher'
   - 'create terms in species'
@@ -53,24 +53,24 @@ permissions:
   - 'delete any album content'
   - 'delete any image media'
   - 'delete any media'
-  - 'delete any project content'
+  - 'delete any collection content'
   - 'delete canvas_page'
   - 'delete media'
   - 'delete own album content'
   - 'delete own files'
   - 'delete own image media'
-  - 'delete own project content'
+  - 'delete own collection content'
   - 'delete terms in licence'
   - 'delete terms in publisher'
   - 'delete terms in species'
   - 'delete terms in use'
   - 'edit any album content'
   - 'edit any image media'
-  - 'edit any project content'
+  - 'edit any collection content'
   - 'edit canvas_page'
   - 'edit own album content'
   - 'edit own image media'
-  - 'edit own project content'
+  - 'edit own collection content'
   - 'edit terms in licence'
   - 'edit terms in publisher'
   - 'edit terms in species'
@@ -79,7 +79,7 @@ permissions:
   - 'revert album revisions'
   - 'revert all revisions'
   - 'revert any image media revisions'
-  - 'revert project revisions'
+  - 'revert collection revisions'
   - 'revert term revisions in licence'
   - 'revert term revisions in publisher'
   - 'revert term revisions in species'
@@ -90,7 +90,7 @@ permissions:
   - 'translate image media'
   - 'translate licence taxonomy_term'
   - 'translate menu_link_content'
-  - 'translate project node'
+  - 'translate collection node'
   - 'translate species taxonomy_term'
   - 'translate use taxonomy_term'
   - 'update any media'
@@ -102,7 +102,7 @@ permissions:
   - 'view any image media revisions'
   - 'view own unpublished content'
   - 'view own unpublished media'
-  - 'view project revisions'
+  - 'view collection revisions'
   - 'view term revisions in licence'
   - 'view term revisions in publisher'
   - 'view term revisions in species'

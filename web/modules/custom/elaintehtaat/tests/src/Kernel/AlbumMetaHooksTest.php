@@ -22,7 +22,7 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    // The card links to projects and terms, so the routes have to be there.
+    // The card links to collections and terms, so the routes have to be there.
     $this->container->get('router.builder')->rebuild();
   }
 
@@ -30,14 +30,14 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
    * The card holds every fact the album has, in the order of the design.
    */
   public function testCardHoldsAlbumMetadata(): void {
-    $project = $this->createProject(['title' => 'Pig farms 2022']);
+    $collection = $this->createCollection(['title' => 'Pig farms 2022']);
     $licence = $this->createLicence();
     $publisher = $this->createPublisher('Vera', 'https://vera.example/');
     $pig = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
     $cow = $this->createTerm(self::SPECIES_VOCABULARY, 'Cow');
     $meat = $this->createTerm(self::USE_VOCABULARY, 'Meat production');
     $album = $this->createAlbum([
-      'field_project' => $project,
+      'field_collection' => $collection,
       'field_date' => '2022-05-14',
       'field_license' => $licence,
       'field_publisher' => $publisher,
@@ -70,9 +70,9 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
         ],
       ],
       [
-        'label' => 'Project',
+        'label' => 'Collection',
         'items' => [
-          ['text' => 'Pig farms 2022', 'url' => $project->toUrl()->toString()],
+          ['text' => 'Pig farms 2022', 'url' => $collection->toUrl()->toString()],
           ['text' => '2022'],
         ],
         'separator' => ' · ',
@@ -110,18 +110,18 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
    * The card depends on everything it names.
    */
   public function testCardDependsOnWhatItNames(): void {
-    $project = $this->createProject();
+    $collection = $this->createCollection();
     $licence = $this->createLicence();
     $species = $this->createTerm(self::SPECIES_VOCABULARY, 'Pig');
     $album = $this->createAlbum([
-      'field_project' => $project,
+      'field_collection' => $collection,
       'field_license' => $licence,
       'field_species' => [$species],
     ]);
 
     $build = $this->buildEntity($album, AlbumMetaHooks::VIEW_MODE);
 
-    $this->assertContains('node:' . $project->id(), $build['#cache']['tags']);
+    $this->assertContains('node:' . $collection->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $licence->id(), $build['#cache']['tags']);
     $this->assertContains('taxonomy_term:' . $species->id(), $build['#cache']['tags']);
   }
@@ -156,14 +156,14 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
    * Fields the album has no value for get no row of their own.
    */
   public function testEmptyFieldsAreLeftOut(): void {
-    $project = $this->createProject();
-    $album = $this->createAlbum(['field_project' => $project]);
+    $collection = $this->createCollection();
+    $album = $this->createAlbum(['field_collection' => $collection]);
 
-    // No album date, so nothing dates the project either.
+    // No album date, so nothing dates the collection either.
     $this->assertSame([
       [
-        'label' => 'Project',
-        'items' => [['text' => 'Fur farming', 'url' => $project->toUrl()->toString()]],
+        'label' => 'Collection',
+        'items' => [['text' => 'Fur farming', 'url' => $collection->toUrl()->toString()]],
         'separator' => ' · ',
       ],
     ], $this->card($album)['#props']['rows']);
@@ -183,7 +183,7 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
    */
   public function testOtherViewModesAreUntouched(): void {
     $album = $this->createAlbum([
-      'field_project' => $this->createProject(),
+      'field_collection' => $this->createCollection(),
       'field_date' => '2022-05-14',
     ]);
 

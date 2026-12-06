@@ -14,9 +14,9 @@ Derivatives are AVIF, and WebP is used only if the server cannot encode AVIF.
 | --- | --- | --- |
 | Album page grid, recent media (featured), browse results | media `tile` display | responsive `media_masonry` |
 | Album cards (album teaser) | media `card` display | responsive `media_tile` |
-| Project card mosaic, first (large) cover | `ProjectSummaryHooks::MODES['card']` | responsive `media_tile` |
-| Project card mosaic, the smaller covers | `ProjectSummaryHooks::MODES['card']` | `large` |
-| Project rows on the front page (40×30 covers) | `ProjectSummaryHooks::MODES['teaser']` | `thumbnail` |
+| Collection card mosaic, first (large) cover | `CollectionSummaryHooks::MODES['card']` | responsive `media_tile` |
+| Collection card mosaic, the smaller covers | `CollectionSummaryHooks::MODES['card']` | `large` |
+| Collection rows on the front page (40×30 covers) | `CollectionSummaryHooks::MODES['teaser']` | `thumbnail` |
 | Media page stage image | `MediaPageController::STAGE_STYLE` | responsive `media_stage` |
 | Media page album thumbnail (48×48) | `MediaPageController::THUMBNAIL_STYLE` | `thumbnail` |
 | Media default display, admin media views, media library | media `default` / `media_library` | `large`, `thumbnail`, `medium`, `media_library` |
@@ -38,7 +38,7 @@ Rules of thumb:
 ## Responsive styles
 
 Both styles use the `sizes` mapping on core's *Viewport Sizing* breakpoint, so they print a plain
-`<img srcset sizes>`, never a `<picture>`. Theme CSS such as `.project-card__mosaic > img` relies on
+`<img srcset sizes>`, never a `<picture>`. Theme CSS such as `.collection-card__mosaic > img` relies on
 that. The breakpoint **group** is `responsive_image`, and the breakpoint **id** is
 `responsive_image.viewport_sizing`. If the group is set to the id instead, no source matches and
 Drupal silently prints an empty `<picture>` with only the fallback image.
@@ -72,8 +72,8 @@ columns.
 
 `sizes`: `(max-width: 600px) 100vw, (max-width: 1080px) 50vw, min(33vw, 440px)`
 
-The album cards and project mosaics are one column up to 600px, two up to 1080px, and three or four
-above that, which puts an image at roughly 250–440 CSS px (`album-card.css`, `project-card.css`). The `sizes` value caps the tile at 440px rather than tracking each grid exactly,
+The album cards and collection mosaics are one column up to 600px, two up to 1080px, and three or four
+above that, which puts an image at roughly 250–440 CSS px (`album-card.css`, `collection-card.css`). The `sizes` value caps the tile at 440px rather than tracking each grid exactly,
 so 4-column layouts overestimate slightly. That's a deliberate simplification.
 
 `card` keeps its old name because derivatives already generated for it stay in use.
@@ -102,7 +102,7 @@ real width (e.g. `2073w`). Portrait images are limited by the viewport height, s
 | --- | --- | --- |
 | `thumbnail` | 100×100 scale | Small covers and thumbnails, admin media view |
 | `medium` | 220×220 scale | The `media_library` media display |
-| `large` | 480×480 scale | Smaller project mosaic covers, media default display |
+| `large` | 480×480 scale | Smaller collection mosaic covers, media default display |
 | `wide` | 1090 wide scale | Core default; not used by the theme |
 | `media_library` | 220×220 scale | Media library widget |
 | `canvas_avatar`, `canvas_parametrized_width` | | Provided by and used by Canvas |

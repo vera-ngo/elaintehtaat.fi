@@ -3,11 +3,11 @@
  * @file
  * Theme override for the "Related albums" view.
  *
- * Shows the other albums of the project the current album belongs to, with a
- * section header naming the project and a link to the project page.
+ * Shows the other albums of the collection the current album belongs to, with a
+ * section header naming the collection and a link to the collection page.
  *
  * Additional variables (set in ElaintehtaatThemeHooks::preprocessViewsViewRelatedAlbums()):
- * - project: The project node of the album being viewed, in the current
+ * - collection: The collection node of the album being viewed, in the current
  *   language, or NULL when the view is rendered outside an album page.
  *
  * @see views-view.html.twig
@@ -30,14 +30,14 @@
 
   <header class="related-albums__head">
     <div>
-      <p class="eyebrow related-albums__eyebrow">{{ 'More from this project'|t }}</p>
+      <p class="eyebrow related-albums__eyebrow">{{ 'More from this collection'|t }}</p>
       <h2 id="related-albums-heading" class="related-albums__title">
-        {{ project ? project.label : 'Albums'|t }}
+        {{ collection ? collection.label : 'Albums'|t }}
       </h2>
     </div>
-    {% if project %}
-      <a class="related-albums__link" href="{{ path('entity.node.canonical', {'node': project.id}) }}">
-        {{ 'Whole project'|t }}<span aria-hidden="true"> →</span>
+    {% if collection %}
+      <a class="related-albums__link" href="{{ path('entity.node.canonical', {'node': collection.id}) }}">
+        {{ 'Whole collection'|t }}<span aria-hidden="true"> →</span>
       </a>
     {% endif %}
   </header>
