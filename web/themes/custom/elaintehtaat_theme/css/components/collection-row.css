@@ -27,6 +27,10 @@
   color: var(--color-text-faint);
 }
 
+.collection-row__badge {
+  margin-bottom: 6px;
+}
+
 .collection-row__title {
   margin: 0;
   font-size: 20px;

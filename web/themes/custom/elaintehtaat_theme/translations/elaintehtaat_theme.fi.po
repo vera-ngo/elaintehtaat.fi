@@ -95,3 +95,9 @@ msgstr "Viimeinen »"
 
 msgid "RSS feed"
 msgstr "RSS-syöte"
+
+msgid "Unpublished"
+msgstr "Julkaisematon"
+
+msgid "Only editors can see this page."
+msgstr "Vain ylläpitäjät näkevät tämän sivun."

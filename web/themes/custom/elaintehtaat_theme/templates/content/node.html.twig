@@ -72,6 +72,17 @@
 {{ attach_library('elaintehtaat_theme/node') }}
 <article{{ attributes.addClass(classes) }}>
 
+  {% if not node.isPublished() %}
+    {% if view_mode == "full" %}
+      <div class="node__status" role="note">
+        <span class="status-badge">{{ 'Unpublished'|t }}</span>
+        <p class="node__status-note">{{ 'Only editors can see this page.'|t }}</p>
+      </div>
+    {% else %}
+      <span class="status-badge node__badge">{{ 'Unpublished'|t }}</span>
+    {% endif %}
+  {% endif %}
+
   {{ title_prefix }}
   {% if label and view_mode != "full" %}
     <h2{{ title_attributes }}>

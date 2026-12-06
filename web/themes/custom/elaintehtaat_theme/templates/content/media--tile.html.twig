@@ -29,6 +29,9 @@
 {{ attach_library('elaintehtaat_theme/media-tile') }}
 <article{{ attributes.addClass(classes) }}>
   {{ title_suffix.contextual_links }}
+  {% if not media.isPublished() %}
+    <span class="status-badge status-badge--overlay">{{ 'Unpublished'|t }}</span>
+  {% endif %}
   <div class="media-tile__image">
     {{ content.thumbnail }}
   </div>

@@ -22,6 +22,7 @@ global:
       css/components/footer.css: {  }
       css/components/buttons.css: {  }
       css/components/lang-toggle.css: {  }
+      css/components/status-badge.css: {  }
 masthead:
   version: VERSION
   js:
