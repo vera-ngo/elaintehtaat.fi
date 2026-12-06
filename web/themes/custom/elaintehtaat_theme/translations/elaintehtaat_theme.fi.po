@@ -99,5 +99,8 @@ msgstr "RSS-syöte"
 msgid "Unpublished"
 msgstr "Julkaisematon"
 
+msgid "Video"
+msgstr "Video"
+
 msgid "Only editors can see this page."
 msgstr "Vain ylläpitäjät näkevät tämän sivun."
