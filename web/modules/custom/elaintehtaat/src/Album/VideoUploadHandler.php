@@ -47,9 +47,7 @@ final class VideoUploadHandler implements AlbumUploadHandlerInterface {
   /**
    * {@inheritdoc}
    */
-  public function bundle(): string {
-    return Video::BUNDLE;
-  }
+  public string $bundle {get => Video::BUNDLE;}
 
   /**
    * {@inheritdoc}

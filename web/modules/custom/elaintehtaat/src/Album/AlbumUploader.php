@@ -13,13 +13,6 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Creates album media of the types that have an upload handler.
  *
- * The upload endpoint and the album form go through the uploader, which hands
- * each call to the handler of the media type. Who may upload is up to media
- * create access alone; a handler refuses what it cannot take by throwing an
- * AlbumUploadException. A handler registers itself by being tagged
- * elaintehtaat.album_upload_handler, and handles the media type its bundle()
- * method returns.
- *
  * @see \Drupal\elaintehtaat\Controller\AlbumUploadController
  * @see \Drupal\elaintehtaat\Hook\AlbumUploadHooks
  */
@@ -48,7 +41,7 @@ final class AlbumUploader {
    *   If another handler already handles the handler's media type.
    */
   public function addHandler(AlbumUploadHandlerInterface $handler): void {
-    $bundle = $handler->bundle();
+    $bundle = $handler->bundle;
     if (isset($this->handlers[$bundle])) {
       throw new \LogicException(sprintf('Media type "%s" has two upload handlers: %s and %s.', $bundle, $this->handlers[$bundle]::class, $handler::class));
     }

@@ -23,9 +23,6 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Creates image media from an image file posted as "file".
- *
- * The file is checked and stored the way the image field itself would: with
- * the field's allowed extensions, size limit and directory, and as an image.
  */
 final class ImageUploadHandler implements AlbumUploadHandlerInterface {
 
@@ -46,9 +43,7 @@ final class ImageUploadHandler implements AlbumUploadHandlerInterface {
   /**
    * {@inheritdoc}
    */
-  public function bundle(): string {
-    return Image::BUNDLE;
-  }
+  public string $bundle {get => Image::BUNDLE;}
 
   /**
    * {@inheritdoc}

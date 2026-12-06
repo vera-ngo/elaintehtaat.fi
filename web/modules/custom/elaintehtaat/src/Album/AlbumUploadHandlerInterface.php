@@ -15,10 +15,13 @@ use Symfony\Component\HttpFoundation\Request;
  */
 interface AlbumUploadHandlerInterface {
 
+  // PHP_CodeSniffer 3 thinks interfaces cannot have properties. Remove the
+  // ignore below once on PHP_CodeSniffer 4, which dropped the warning:
+  // https://github.com/PHPCSStandards/PHP_CodeSniffer/pull/991
   /**
    * The media type the handler creates.
    */
-  public function bundle(): string;
+  public string $bundle {get;} // phpcs:ignore Internal.ParseError.InterfaceHasMemberVar
 
   /**
    * Creates one media item from the request.

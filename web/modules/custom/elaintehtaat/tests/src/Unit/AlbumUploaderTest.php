@@ -24,23 +24,15 @@ class AlbumUploaderTest extends UnitTestCase {
   public function testHandlerOfTheType(): void {
     $media = $this->createStub(AlbumMedia::class);
     $media->method('bundle')->willReturn('video');
-    $request = new Request();
-
-    $video = $this->createMock(AlbumUploadHandlerInterface::class);
-    $video->method('bundle')->willReturn('video');
-    $video->expects($this->once())->method('create')->with($request)->willReturn($media);
-    $video->expects($this->once())->method('response')->with($media)->willReturn(['extra' => 'value']);
-    $image = $this->createMock(AlbumUploadHandlerInterface::class);
-    $image->method('bundle')->willReturn('image');
-    $image->expects($this->never())->method('create');
-    $image->expects($this->never())->method('response');
+    $image = $this->handler('image');
+    $video = $this->handler('video', $media);
 
     $uploader = $this->uploader();
     $uploader->addHandler($image);
     $uploader->addHandler($video);
 
-    $this->assertSame($media, $uploader->create('video', $request));
-    $this->assertSame(['extra' => 'value'], $uploader->response($media));
+    $this->assertSame($media, $uploader->create('video', new Request()));
+    $this->assertSame(['handler' => 'video'], $uploader->response($media));
   }
 
   /**
@@ -73,13 +65,35 @@ class AlbumUploaderTest extends UnitTestCase {
   }
 
   /**
-   * A handler of a media type.
+   * A handler of a media type, which creates the given media.
+   *
+   * Its response names its type.
+   *
+   * PHPUnit cannot stub the interface's property, so this is a class.
    */
-  private function handler(string $bundle): AlbumUploadHandlerInterface {
-    $handler = $this->createStub(AlbumUploadHandlerInterface::class);
-    $handler->method('bundle')->willReturn($bundle);
+  private function handler(string $bundle, ?AlbumMedia $media = NULL): AlbumUploadHandlerInterface {
+    return new class($bundle, $media ?? $this->createStub(AlbumMedia::class)) implements AlbumUploadHandlerInterface {
 
-    return $handler;
+      public function __construct(
+        public readonly string $bundle,
+        private readonly AlbumMedia $media,
+      ) {}
+
+      /**
+       * {@inheritdoc}
+       */
+      public function create(Request $request): AlbumMedia {
+        return $this->media;
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      public function response(AlbumMedia $media): array {
+        return ['handler' => $this->bundle];
+      }
+
+    };
   }
 
 }

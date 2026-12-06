@@ -207,7 +207,7 @@ everything the types share and hands the rest to a per-type handler.
 ```php
 interface AlbumUploadHandlerInterface {
   /** The media type the handler creates. */
-  public function bundle(): string;
+  public string $bundle { get; }
 
   /**
    * Creates one media item from the request.
@@ -226,7 +226,7 @@ interface AlbumUploadHandlerInterface {
 
 Handlers are services tagged `elaintehtaat.album_upload_handler`. A
 `service_collector` hands them to `AlbumUploader::addHandler()`, which keys
-each by its `bundle()` (a second handler for the same type is refused). The
+each by its `$bundle` property (a second handler for the same type is refused). The
 controller and the form talk only to `AlbumUploader`, which picks the handler:
 `create($bundle, $request)`, `response($media)` (by the media's bundle) and
 `uploadUrls($account)` (the types with a handler that the user has media create

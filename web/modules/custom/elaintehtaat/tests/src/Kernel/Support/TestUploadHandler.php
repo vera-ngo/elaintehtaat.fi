@@ -28,9 +28,7 @@ final class TestUploadHandler implements AlbumUploadHandlerInterface {
   /**
    * {@inheritdoc}
    */
-  public function bundle(): string {
-    return Image::BUNDLE;
-  }
+  public string $bundle {get => Image::BUNDLE;}
 
   /**
    * {@inheritdoc}
