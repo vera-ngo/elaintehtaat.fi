@@ -338,6 +338,23 @@ function elaintehtaat_deploy_reindex_media_dates(): string {
 }
 
 /**
+ * Re-index media, now that the index holds videos and each item's media type.
+ *
+ * Saving the index tracks the videos, but images already in the index lack
+ * the media type until they are indexed again, so the browse page's type
+ * filter would miss them.
+ */
+function elaintehtaat_deploy_reindex_media_types(): string {
+  $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('media');
+  if (!$index instanceof IndexInterface || !$index->status()) {
+    return 'No enabled media index to re-index.';
+  }
+  $index->reindex();
+
+  return 'Queued the media index for re-indexing.';
+}
+
+/**
  * Creates the path aliases that do not exist yet.
  *
  * @param array<string, array<string, string>> $aliases

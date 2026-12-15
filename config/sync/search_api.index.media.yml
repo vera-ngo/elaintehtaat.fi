@@ -16,7 +16,7 @@ dependencies:
     - search_api
 id: media
 name: Media
-description: 'Image media, indexed with the data of the albums holding it.'
+description: 'Image and video media, indexed with the data of the albums holding it.'
 read_only: false
 field_settings:
   album_date:
@@ -96,6 +96,14 @@ field_settings:
     label: 'Item language (with fallback)'
     property_path: language_with_fallback
     type: string
+  media_type:
+    label: 'Media type'
+    datasource_id: 'entity:media'
+    property_path: bundle
+    type: string
+    dependencies:
+      module:
+        - media
   name:
     label: Name
     datasource_id: 'entity:media'
@@ -111,6 +119,7 @@ datasource_settings:
       default: false
       selected:
         - image
+        - video
     languages:
       default: true
       selected: {  }

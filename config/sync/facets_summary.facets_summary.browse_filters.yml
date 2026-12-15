@@ -6,6 +6,7 @@ dependencies:
     - facets.facet.album_species
     - facets.facet.album_use
     - facets.facet.album_year
+    - facets.facet.media_type
     - search_api.index.media
     - views.view.browse
   module:
@@ -23,6 +24,12 @@ processor_configs:
       link_text: 'Clear filters'
       position: before
 facets:
+  media_type:
+    checked: true
+    label: Type
+    separator: ', '
+    show_count: false
+    weight: -1
   album_species:
     checked: true
     label: Species

@@ -161,6 +161,7 @@ display:
           view_modes:
             'entity:media':
               image: tile
+              video: tile
       query:
         type: search_api_query
         options:

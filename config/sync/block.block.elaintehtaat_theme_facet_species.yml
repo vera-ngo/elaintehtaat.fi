@@ -12,7 +12,7 @@ dependencies:
 id: elaintehtaat_theme_facet_species
 theme: elaintehtaat_theme
 region: sidebar
-weight: 0
+weight: 1
 provider: null
 plugin: 'facet_block:album_species'
 settings:

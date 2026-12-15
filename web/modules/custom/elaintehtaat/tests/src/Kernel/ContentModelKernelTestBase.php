@@ -356,7 +356,7 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
       'field_settings' => $field_settings,
       'datasource_settings' => [
         'entity:media' => [
-          'bundles' => ['default' => FALSE, 'selected' => [Image::BUNDLE]],
+          'bundles' => ['default' => FALSE, 'selected' => [Image::BUNDLE, Video::BUNDLE]],
           'languages' => ['default' => TRUE, 'selected' => []],
         ],
       ],
