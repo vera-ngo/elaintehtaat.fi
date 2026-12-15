@@ -322,6 +322,22 @@ function elaintehtaat_deploy_reindex_media_without_album(): string {
 }
 
 /**
+ * Re-index media, whose indexed date now falls back to its album's date.
+ *
+ * Items already in the index keep their old, possibly empty, date until they
+ * are indexed again; until then the browse page's year filter misses them.
+ */
+function elaintehtaat_deploy_reindex_media_dates(): string {
+  $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('media');
+  if (!$index instanceof IndexInterface || !$index->status()) {
+    return 'No enabled media index to re-index.';
+  }
+  $index->reindex();
+
+  return 'Queued the media index for re-indexing.';
+}
+
+/**
  * Creates the path aliases that do not exist yet.
  *
  * @param array<string, array<string, string>> $aliases
