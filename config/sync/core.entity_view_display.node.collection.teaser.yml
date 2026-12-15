@@ -14,10 +14,9 @@ bundle: collection
 mode: teaser
 content:
   field_description:
-    type: text_trimmed
+    type: text_default
     label: hidden
-    settings:
-      trim_length: 170
+    settings: {  }
     third_party_settings: {  }
     weight: 0
     region: content

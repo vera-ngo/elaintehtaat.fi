@@ -17,6 +17,8 @@
  * - content.year: The year of the collection's newest album, when it has one.
  * - content.covers: Thumbnails of the newest albums, at most three.
  * - content.album_count: How many albums belong to the collection.
+ * - content.blurb: The description as plain text, which CSS clamps to a few
+ *   lines. It is printed in place of content.field_description.
  *
  * @see node.html.twig
  */
@@ -51,6 +53,8 @@
       <a href="{{ url }}" rel="bookmark">{{ label }}</a>
     </h3>
     {{ title_suffix }}
-    <div class="collection-card__blurb muted">{{ content.field_description }}</div>
+    {% if content.blurb %}
+      <p class="collection-card__blurb muted">{{ content.blurb }}</p>
+    {% endif %}
   </div>
 </article>

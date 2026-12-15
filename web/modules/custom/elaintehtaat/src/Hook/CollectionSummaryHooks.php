@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\elaintehtaat\Hook;
 
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -89,6 +90,14 @@ final class CollectionSummaryHooks {
       $build['covers'] = $covers;
     }
 
+    $blurb = $this->blurb($node, $display);
+    if ($blurb !== '') {
+      $build['blurb'] = [
+        '#plain_text' => $blurb,
+        '#weight' => 1,
+      ];
+    }
+
     $count = count($albums);
     $build['album_count'] = [
       '#markup' => $this->formatPlural($count, '1 album', '@count albums'),
@@ -97,6 +106,27 @@ final class CollectionSummaryHooks {
 
     // applyTo() would wipe node's cache tags.
     CacheableMetadata::createFromRenderArray($build)->merge($cache)->applyTo($build);
+  }
+
+  /**
+   * Flattens the description of a collection into one run of plain text.
+   *
+   * The listings show the description as a blurb clamped to a few lines in
+   * CSS, inside an item that is a link as a whole: links and paragraphs of the
+   * description would only get in the way there. Paragraph and line breaks
+   * become spaces so that their words do not run together.
+   *
+   * @return string
+   *   The text, or an empty string when the display hides the description.
+   */
+  private function blurb(Collection $collection, EntityViewDisplayInterface $display): string {
+    if (!$collection->hasField('field_description') || $display->getComponent('field_description') === NULL) {
+      return '';
+    }
+    $html = (string) $collection->get('field_description')->value;
+    $html = preg_replace('#<br\s*/?>|</(?:p|li|h[1-6]|div|blockquote)>#i', ' ', $html);
+    $text = Html::decodeEntities(strip_tags($html));
+    return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text));
   }
 
   /**
