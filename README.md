@@ -8,7 +8,7 @@ Drupal 11 site running on Docker Compose.
 | php     | php:8.3-fpm-alpine | PHP-FPM + Composer + Drush             | –         |
 | mysql   | mariadb:12.3       | Database                               | 3306      |
 | redis   | redis:7-alpine     | Cache backend (drupal/redis, PhpRedis) | 6379      |
-| rustfs  | rustfs/rustfs      | S3-compatible object storage for files | 9000 (S3 API), 9001 (console) |
+| rustfs  | rustfs/rustfs      | S3-compatible object storage for files | 9002 (S3 API), 9001 (console) |
 | rustfs-init | amazon/aws-cli | One-shot: creates the bucket, exits    | –         |
 | ngrok   | ngrok/ngrok        | Opt-in public tunnel for webhooks      | 4040 (inspector) |
 
@@ -64,9 +64,9 @@ come from the `S3_*` variables in `.env`:
 | `S3_ACCESS_KEY` | `rustfsadmin`    | RustFS root credentials + Drupal          |
 | `S3_SECRET_KEY` | `rustfsadmin`    |                                           |
 | `S3_REGION`     | `us-east-1`      |                                           |
-| `S3_PUBLIC_HOST`| `localhost:9000` | host the *browser* uses in file URLs      |
+| `S3_PUBLIC_HOST`| `localhost:9002` | host the *browser* uses in file URLs      |
 
-File URLs handed to the browser look like `http://localhost:9000/drupal-files/s3fs-public/<path>`.
+File URLs handed to the browser look like `http://localhost:9002/drupal-files/s3fs-public/<path>`.
 The bucket has a public-read policy so those URLs need no signing. Image
 style derivatives are generated on first request via `/s3/files/styles/...`
 and then redirected to the bucket.
