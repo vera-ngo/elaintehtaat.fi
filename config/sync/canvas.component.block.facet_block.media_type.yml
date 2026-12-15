@@ -1,0 +1,24 @@
+uuid: b7375994-90d1-48b0-b297-0df5afb06ff6
+langcode: fi
+status: true
+dependencies:
+  config:
+    - facets.facet.media_type
+  module:
+    - facets
+active_version: 37116cef7bb28f9a
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'facet_block:media_type'
+        label: Tyyppi
+        label_display: '0'
+        provider: facets
+    fallback_metadata:
+      slot_definitions: null
+label: Tyyppi
+id: block.facet_block.media_type
+provider: facets
+source: block
+source_local_id: 'facet_block:media_type'

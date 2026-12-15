@@ -46,6 +46,7 @@ class AlbumDataProcessorTest extends ContentModelKernelTestBase {
       'album_entity' => ['property_path' => 'album', 'type' => 'string'],
       'album_species' => ['property_path' => 'album:field_species', 'type' => 'integer'],
       'album_title' => ['property_path' => 'album:title', 'type' => 'text'],
+      'media_type' => ['property_path' => 'bundle', 'type' => 'string'],
     ]);
   }
 
@@ -75,6 +76,20 @@ class AlbumDataProcessorTest extends ContentModelKernelTestBase {
       [$album->id()],
       array_map(static fn (EntityInterface $entity) => $entity->id(), $item->getField('album_entity')->getValues()),
     );
+  }
+
+  /**
+   * A video is indexed like an image, with its type to filter on.
+   */
+  public function testVideoIsIndexedWithItsAlbumAndType(): void {
+    $video = $this->createVideoMedia();
+    $image = $this->createImageMedia();
+    $this->createAlbum(['title' => 'Pig farm', 'field_album_media' => [$video, $image]]);
+
+    $item = $this->itemFor($video);
+    $this->assertSame(['Pig farm'], $this->strings($item, 'album_title'));
+    $this->assertSame(['video'], $item->getField('media_type')->getValues());
+    $this->assertSame(['image'], $this->itemFor($image)->getField('media_type')->getValues());
   }
 
   /**

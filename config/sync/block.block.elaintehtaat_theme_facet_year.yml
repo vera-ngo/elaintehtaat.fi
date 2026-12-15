@@ -12,7 +12,7 @@ dependencies:
 id: elaintehtaat_theme_facet_year
 theme: elaintehtaat_theme
 region: sidebar
-weight: 2
+weight: 3
 provider: null
 plugin: 'facet_block:album_year'
 settings:

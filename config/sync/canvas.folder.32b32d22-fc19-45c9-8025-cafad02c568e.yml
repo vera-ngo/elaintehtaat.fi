@@ -6,6 +6,7 @@ dependencies:
     - canvas.component.block.facet_block.album_species
     - canvas.component.block.facet_block.album_use
     - canvas.component.block.facet_block.album_year
+    - canvas.component.block.facet_block.media_type
 name: Facets
 configEntityTypeId: component
 weight: 0
@@ -13,3 +14,4 @@ items:
   - block.facet_block.album_species
   - block.facet_block.album_use
   - block.facet_block.album_year
+  - block.facet_block.media_type
