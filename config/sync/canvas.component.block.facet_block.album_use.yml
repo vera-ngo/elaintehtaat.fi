@@ -6,9 +6,18 @@ dependencies:
     - facets.facet.album_use
   module:
     - facets
-active_version: bd2f124d16b644a6
+active_version: d9065bbbd4a3afda
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: 'facet_block:album_use'
+        label: Tuotantosuunta
+        label_display: '0'
+        provider: facets
+    fallback_metadata:
+      slot_definitions: null
+  bd2f124d16b644a6:
     settings:
       default_settings:
         id: 'facet_block:album_use'
@@ -26,7 +35,7 @@ versioned_properties:
         provider: facets
     fallback_metadata:
       slot_definitions: null
-label: Käyttötarkoitus
+label: Tuotantosuunta
 id: block.facet_block.album_use
 provider: facets
 source: block
