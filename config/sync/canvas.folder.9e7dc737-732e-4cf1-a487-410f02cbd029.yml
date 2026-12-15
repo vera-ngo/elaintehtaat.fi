@@ -14,8 +14,8 @@ configEntityTypeId: component
 weight: 0
 items:
   - block.views_block.albums-block_1
-  - block.views_block.content_recent-block_1
   - block.views_block.collection_albums-block_1
   - block.views_block.collections-block_1
+  - block.views_block.content_recent-block_1
   - block.views_block.recent_media-block_1
   - block.views_block.related_albums-block_1
