@@ -127,11 +127,14 @@
 }
 
 .collection-card__blurb {
-  font-size: 13.5px;
-}
-
-.collection-card__blurb p:last-child {
   margin-bottom: 0;
+  font-size: 13.5px;
+  /* Clamp by lines, not characters, so the text ends in an ellipsis at the
+     edge of the column instead of mid-word. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
 @media (max-width: 1080px) {
