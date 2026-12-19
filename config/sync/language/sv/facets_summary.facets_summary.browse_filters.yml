@@ -1,0 +1,5 @@
+name: Filter
+processor_configs:
+  reset_facets:
+    settings:
+      link_text: 'Rensa filter'
