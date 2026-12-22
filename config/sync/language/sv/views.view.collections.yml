@@ -1,0 +1,12 @@
+label: Samlingar
+description: 'Senaste samlingar'
+display:
+  default:
+    display_options:
+      title: Samlingar
+  block_1:
+    display_options:
+      block_description: Samlingar
+  page_1:
+    display_options:
+      title: Samlingar

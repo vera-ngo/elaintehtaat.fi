@@ -1,6 +1,8 @@
+label: Bläddra
 display:
   default:
     display_options:
+      title: 'Hela materialet'
       pager:
         options:
           tags:
@@ -8,6 +10,9 @@ display:
             previous: '‹ Föregående'
             first: '« Första'
             last: 'Sista »'
+      empty:
+        area_text_custom:
+          content: 'Inga resultat med dessa filter.'
   page_1:
     display_options:
       menu:
