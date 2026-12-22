@@ -300,6 +300,10 @@ set('translation_files', [
     'web/modules/custom/elaintehtaat/translations/elaintehtaat.fi.po',
     'web/themes/custom/elaintehtaat_theme/translations/elaintehtaat_theme.fi.po',
   ],
+  'sv' => [
+    'web/modules/custom/elaintehtaat/translations/elaintehtaat.sv.po',
+    'web/themes/custom/elaintehtaat_theme/translations/elaintehtaat_theme.sv.po',
+  ],
 ]);
 
 desc('Imports the interface translations of the custom module and theme');

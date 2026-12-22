@@ -1,5 +1,12 @@
 label: Album
+description: 'Senaste album'
 display:
+  default:
+    display_options:
+      title: 'Senaste album'
+  block_1:
+    display_options:
+      block_description: Album
   page_1:
     display_options:
       menu:

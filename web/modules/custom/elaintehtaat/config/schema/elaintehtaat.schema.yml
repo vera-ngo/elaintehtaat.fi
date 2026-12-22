@@ -1,0 +1,3 @@
+field.formatter.settings.elaintehtaat_page_language_label:
+  type: field.formatter.settings.entity_reference_label
+  label: 'Label (page language) display format settings'

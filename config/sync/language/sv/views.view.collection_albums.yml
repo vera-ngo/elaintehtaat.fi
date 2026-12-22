@@ -1,0 +1,9 @@
+label: 'Samlingens album'
+description: 'Samlingens album, som visas under samlingens innehåll på samlingssidorna.'
+display:
+  default:
+    display_options:
+      title: Album
+  block_1:
+    display_options:
+      block_description: 'Samlingens album'

@@ -259,8 +259,12 @@ abstract class ContentModelKernelTestBase extends KernelTestBase {
   /**
    * Creates a term in one of the site's vocabularies.
    */
-  protected function createTerm(string $vid, string $name): Term {
-    $term = Term::create(['vid' => $vid, 'name' => $name]);
+  protected function createTerm(string $vid, string $name, ?string $langcode = NULL): Term {
+    $values = ['vid' => $vid, 'name' => $name];
+    if ($langcode !== NULL) {
+      $values['langcode'] = $langcode;
+    }
+    $term = Term::create($values);
     $term->save();
     return $term;
   }

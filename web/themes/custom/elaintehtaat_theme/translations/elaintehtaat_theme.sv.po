@@ -1,0 +1,106 @@
+# Swedish translation of the Eläintehtaat theme.
+msgid ""
+msgstr ""
+"Project-Id-Version: elaintehtaat_theme\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: sv\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Menu"
+msgstr "Meny"
+
+msgid "photo archive"
+msgstr "bildarkiv"
+
+msgid "An open image and video archive documenting conditions in animal production. Material is available to journalists, researchers and the public under its license terms."
+msgstr "Ett öppet bild- och videoarkiv om förhållandena för produktionsdjur. Journalister, forskare och allmänheten får använda materialet enligt licensvillkoren."
+
+msgid "More from this collection"
+msgstr "Album i samma samling"
+
+msgid "Whole collection"
+msgstr "Visa samlingen"
+
+msgid "Albums"
+msgstr "Album"
+
+msgid "@count media item"
+msgid_plural "@count media"
+msgstr[0] "@count bild eller video"
+msgstr[1] "@count bilder och videor"
+
+msgid "@count album"
+msgid_plural "@count albums"
+msgstr[0] "@count album"
+msgstr[1] "@count album"
+
+msgid "Featured"
+msgstr "Senaste bilder och videor"
+
+msgid "All images"
+msgstr "Alla bilder och videor"
+
+msgid "Collections"
+msgstr "Samlingar"
+
+msgid "Browse the archive"
+msgstr "Bläddra i arkivet"
+
+msgid "The whole library"
+msgstr "Hela materialet"
+
+msgid "Pagination"
+msgstr "Sidnumrering"
+
+msgid "First page"
+msgstr "Första sidan"
+
+msgid "Previous page"
+msgstr "Föregående sida"
+
+msgid "Next page"
+msgstr "Nästa sida"
+
+msgid "Last page"
+msgstr "Sista sidan"
+
+msgid "Go to first page"
+msgstr "Gå till första sidan"
+
+msgid "Go to previous page"
+msgstr "Gå till föregående sida"
+
+msgid "Go to next page"
+msgstr "Gå till nästa sida"
+
+msgid "Go to last page"
+msgstr "Gå till sista sidan"
+
+msgid "Go to page @key"
+msgstr "Gå till sida @key"
+
+msgid "« First"
+msgstr "« Första"
+
+msgid "‹ Previous"
+msgstr "‹ Föregående"
+
+msgid "Next ›"
+msgstr "Nästa ›"
+
+msgid "Last »"
+msgstr "Sista »"
+
+msgid "RSS feed"
+msgstr "RSS-flöde"
+
+msgid "Unpublished"
+msgstr "Opublicerad"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Only editors can see this page."
+msgstr "Endast redaktörer kan se den här sidan."
