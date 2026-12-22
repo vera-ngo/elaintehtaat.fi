@@ -6,8 +6,10 @@ url:
   source: path_prefix
   prefixes:
     fi: ''
+    en: en
     sv: sv
   domains:
     fi: ''
+    en: ''
     sv: ''
 selected_langcode: fi
