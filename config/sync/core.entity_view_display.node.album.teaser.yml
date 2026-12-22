@@ -16,6 +16,7 @@ dependencies:
     - node.type.album
   module:
     - datetime
+    - elaintehtaat
 id: node.album.teaser
 targetEntityType: node
 bundle: album
@@ -36,7 +37,7 @@ content:
     weight: 0
     region: content
   field_collection:
-    type: entity_reference_label
+    type: elaintehtaat_page_language_label
     label: hidden
     settings:
       link: false
@@ -53,7 +54,7 @@ content:
     weight: 2
     region: content
   field_species:
-    type: entity_reference_label
+    type: elaintehtaat_page_language_label
     label: hidden
     settings:
       link: false
@@ -61,7 +62,7 @@ content:
     weight: 3
     region: content
   field_use:
-    type: entity_reference_label
+    type: elaintehtaat_page_language_label
     label: hidden
     settings:
       link: false
