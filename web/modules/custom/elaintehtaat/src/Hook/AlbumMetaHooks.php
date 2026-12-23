@@ -45,9 +45,9 @@ final class AlbumMetaHooks {
   public const string EXTRA_FIELD = 'album_meta';
 
   /**
-   * The date format the album date is written in.
+   * The pattern the album date is written in: the date alone, no time.
    */
-  public const string DATE_FORMAT = 'medium';
+  public const string DATE_PATTERN = 'j.n.Y';
 
   /**
    * The browse page the terms link to, filtered by the term.
@@ -141,7 +141,7 @@ final class AlbumMetaHooks {
     if ($date !== NULL) {
       $rows[] = [
         'label' => (string) $this->t('Date', [], ['context' => 'Album metadata']),
-        'items' => [['text' => $this->dateFormatter->format($date->getTimestamp(), self::DATE_FORMAT)]],
+        'items' => [['text' => $this->dateFormatter->format($date->getTimestamp(), 'custom', self::DATE_PATTERN)]],
       ];
     }
 
