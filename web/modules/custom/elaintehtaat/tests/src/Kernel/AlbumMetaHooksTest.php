@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\elaintehtaat\Kernel;
 
-use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
 use PHPUnit\Framework\Attributes\Group;
@@ -51,7 +50,7 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
     $this->assertSame([
       [
         'label' => 'Date',
-        'items' => [['text' => $this->formatted('2022-05-14')]],
+        'items' => [['text' => '14.5.2022']],
       ],
       [
         'label' => 'Species',
@@ -200,19 +199,6 @@ class AlbumMetaHooksTest extends ContentModelKernelTestBase {
     $this->assertArrayHasKey(AlbumMetaHooks::EXTRA_FIELD, $build);
 
     return $build[AlbumMetaHooks::EXTRA_FIELD];
-  }
-
-  /**
-   * A date as the card writes it.
-   *
-   * A date-only field stores its value at noon UTC, which is the timestamp the
-   * card formats.
-   *
-   * @see \Drupal\Core\Datetime\DrupalDateTime::setDefaultDateTime()
-   */
-  private function formatted(string $date): string {
-    return $this->container->get(DateFormatterInterface::class)
-      ->format((int) strtotime($date . ' 12:00:00 UTC'), AlbumMetaHooks::DATE_FORMAT);
   }
 
 }
