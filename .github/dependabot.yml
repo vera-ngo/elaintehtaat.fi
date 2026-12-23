@@ -8,6 +8,11 @@ updates:
     allow:
       - dependency-name: "drupal/*"
       - dependency-name: "drush/drush"
+    ignore:
+      # Stay on Drupal 11 until contrib modules support Drupal 12.
+      - dependency-name: "drupal/core*"
+        update-types:
+          - version-update:semver-major
     groups:
       # Core packages must move in lockstep, so update them in a single PR.
       drupal-core:
