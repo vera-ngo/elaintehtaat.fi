@@ -262,6 +262,7 @@ display:
     display_plugin: block
     position: 1
     display_options:
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       block_description: Collections
     cache_metadata:
@@ -381,6 +382,7 @@ display:
         row: false
         filters: false
         filter_groups: false
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       path: kokoelmat
     cache_metadata:

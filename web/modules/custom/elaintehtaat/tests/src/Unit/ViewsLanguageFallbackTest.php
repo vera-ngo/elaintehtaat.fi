@@ -62,9 +62,10 @@ class ViewsLanguageFallbackTest extends UnitTestCase {
 
     foreach ($view['display'] as $display_id => $display) {
       $options = $display['display_options'] ?? [];
-      if (isset($options['rendering_language'])) {
-        $this->assertSame(self::INTERFACE_LANGUAGE, $options['rendering_language'], "$id.$display_id: renders in the interface language");
-      }
+      // Unlike most options, the rendering language is not inherited from
+      // the default display: a display without one renders each row in the
+      // row's own language, which is the original here.
+      $this->assertSame(self::INTERFACE_LANGUAGE, $options['rendering_language'] ?? NULL, "$id.$display_id: renders in the interface language");
       if (isset($options['filters'])) {
         $this->assertTrue($this->hasDefaultTranslationFilter($options['filters']), "$id.$display_id: filters on the default translation");
       }

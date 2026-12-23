@@ -295,6 +295,7 @@ display:
     display_plugin: block
     position: 1
     display_options:
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       block_description: Albums
     cache_metadata:
@@ -329,6 +330,7 @@ display:
           view_mode: teaser
       defaults:
         pager: false
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       path: rss.xml
       sitename_title: false
@@ -419,6 +421,7 @@ display:
         pager: false
         filters: false
         filter_groups: false
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       path: albumit
       menu:
