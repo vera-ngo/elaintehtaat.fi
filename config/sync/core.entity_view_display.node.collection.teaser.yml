@@ -8,6 +8,7 @@ dependencies:
     - node.type.collection
   module:
     - text
+    - user
 id: node.collection.teaser
 targetEntityType: node
 bundle: collection

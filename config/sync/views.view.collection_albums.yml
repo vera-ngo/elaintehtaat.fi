@@ -4,17 +4,15 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.node.teaser
-    - field.storage.node.field_date
-    - field.storage.node.field_collection
     - node.type.album
   module:
     - datetime
     - node
     - user
 id: collection_albums
-label: 'Collection albums'
+label: 'Kokoelman albumit'
 module: views
-description: 'The albums of a collection, shown below the collection content on collection pages.'
+description: 'Kokoelman albumit, näytetään kokoelmasivuilla sisällön alla.'
 tag: ''
 base_table: node_field_data
 base_field: nid
@@ -25,7 +23,7 @@ display:
     display_plugin: default
     position: 0
     display_options:
-      title: Albums
+      title: Albumit
       fields: {  }
       pager:
         type: none
@@ -269,7 +267,6 @@ display:
     cache_metadata:
       max-age: -1
       contexts:
-        - 'languages:language_content'
         - 'languages:language_interface'
         - url
         - 'user.node_grants:view'
@@ -284,12 +281,11 @@ display:
       display_description: 'Placed on collection pages below the main content.'
       rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
-      block_description: 'Albums of the collection'
+      block_description: 'Kokoelman albumit'
       block_hide_empty: true
     cache_metadata:
       max-age: -1
       contexts:
-        - 'languages:language_content'
         - 'languages:language_interface'
         - url
         - 'user.node_grants:view'

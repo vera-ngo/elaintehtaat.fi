@@ -14,6 +14,7 @@ bundle: user
 mode: compact
 content: {  }
 hidden:
+  created: true
   langcode: true
   member_for: true
   search_api_excerpt: true

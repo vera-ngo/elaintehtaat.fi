@@ -5,11 +5,13 @@ dependencies:
   config:
     - field.storage.media.field_media_bunny_stream
     - media.type.video
+  module:
+    - bunny_stream
 id: media.video.field_media_bunny_stream
 field_name: field_media_bunny_stream
 entity_type: media
 bundle: video
-label: 'Bunny Stream ID'
+label: 'Bunny Stream -tunnus'
 description: ''
 required: true
 translatable: true

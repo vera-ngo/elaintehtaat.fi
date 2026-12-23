@@ -6,14 +6,12 @@ dependencies:
     - field.storage.node.field_publisher
     - node.type.album
     - taxonomy.vocabulary.publisher
-  content:
-    - 'taxonomy_term:publisher:6f135746-04bc-4368-b0df-fed29aed25b4'
 id: node.album.field_publisher
 field_name: field_publisher
 entity_type: node
 bundle: album
-label: Publisher
-description: 'Organisation that published the album. Its media are credited to it unless they name a publisher of their own.'
+label: Julkaisija
+description: 'Albumin julkaissut organisaatio. Albumin media mainitaan sen julkaisemiksi, ellei niille ole valittu omaa julkaisijaa.'
 required: false
 translatable: false
 default_value:

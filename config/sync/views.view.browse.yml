@@ -4,11 +4,12 @@ status: true
 dependencies:
   config:
     - search_api.index.media
+    - system.menu.main
   module:
     - search_api
     - user
 id: browse
-label: Browse
+label: Selaa
 module: views
 description: 'The whole media library, filtered with facets.'
 tag: ''
@@ -21,7 +22,7 @@ display:
     display_plugin: default
     position: 0
     display_options:
-      title: 'The whole library'
+      title: 'Koko aineisto'
       fields: {  }
       pager:
         type: full
@@ -32,10 +33,10 @@ display:
           total_pages: null
           id: 0
           tags:
-            next: 'Next ›'
-            previous: '‹ Previous'
-            first: '« First'
-            last: 'Last »'
+            next: 'Seuraava ›'
+            previous: '‹ Edellinen'
+            first: '« Ensimmäinen'
+            last: 'Viimeinen »'
           expose:
             items_per_page: false
             items_per_page_label: 'Items per page'
@@ -72,7 +73,7 @@ display:
           admin_label: ''
           plugin_id: text_custom
           empty: true
-          content: 'No results with these filters.'
+          content: 'Ei tuloksia näillä suodattimilla.'
           tokenize: false
       sorts:
         date:
@@ -193,7 +194,7 @@ display:
       path: selaa
       menu:
         type: normal
-        title: Browse
+        title: Selaa
         description: ''
         weight: -2
         expanded: false
@@ -209,5 +210,8 @@ display:
         - user.permissions
       tags:
         - 'config:facets.facet.album_species'
+        - 'config:facets.facet.album_use'
+        - 'config:facets.facet.album_year'
+        - 'config:facets.facet.media_type'
         - 'config:search_api.index.media'
         - 'search_api_list:media'
