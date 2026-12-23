@@ -87,6 +87,20 @@ final readonly class FallbackLanguageHooks {
   }
 
   /**
+   * Implements hook_preprocess_HOOK() for node.
+   *
+   * Links the node in the page's language rather than its own, so opening a
+   * Finnish-only album on the Swedish site stays on the Swedish site.
+   */
+  #[Hook('preprocess_node')]
+  public function preprocessNode(array &$variables): void {
+    $node = $variables['node'];
+    if (!$node->isNew() && $this->fallbackLanguage->fallbackLangcode($node) !== NULL) {
+      $variables['url'] = $node->toUrl('canonical', ['language' => NULL])->toString();
+    }
+  }
+
+  /**
    * Implements hook_preprocess_HOOK() for page_title.
    *
    * The title block is rendered per URL, and the URL carries the language, so

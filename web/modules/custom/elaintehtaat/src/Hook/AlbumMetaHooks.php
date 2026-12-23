@@ -166,7 +166,8 @@ final class AlbumMetaHooks {
       $collection = $this->translated($collection, $cache);
       $items = [[
         'text' => (string) $collection->label(),
-        'url' => $collection->toUrl()->toString(),
+        // Link in the page's language, not the collection's.
+        'url' => $collection->toUrl('canonical', ['language' => NULL])->toString(),
       ],
       ];
       // The album dates the collection the way the album card does.

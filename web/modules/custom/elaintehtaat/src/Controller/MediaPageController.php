@@ -189,11 +189,13 @@ final class MediaPageController implements ContainerInjectionInterface {
       $download_url = $media->getOriginalUrl() ?? '';
     }
 
+    // Link in the page's language, not the album's.
+    $album_url = $album->toUrl('canonical', ['language' => NULL])->toString();
     $build = [
       '#type' => 'component',
       '#component' => 'elaintehtaat:media-page',
       '#props' => [
-        'close_url' => $album->toUrl()->toString(),
+        'close_url' => $album_url,
         'prev_url' => $prev_url,
         'next_url' => $next_url,
         'position' => $index + 1,
@@ -202,7 +204,7 @@ final class MediaPageController implements ContainerInjectionInterface {
         'date' => $date,
         'album_title' => (string) $album->label(),
         'album_lang' => $this->fallbackLanguage->fallbackLangcode($album) ?? '',
-        'album_url' => $album->toUrl()->toString(),
+        'album_url' => $album_url,
         'collection_title' => $collection === NULL ? '' : (string) $collection->label(),
         'collection_lang' => $collection === NULL ? '' : ($this->fallbackLanguage->fallbackLangcode($collection) ?? ''),
         'species' => $this->termItems($album->getSpecies(), AlbumMetaHooks::SPECIES_FACET, $cache),
