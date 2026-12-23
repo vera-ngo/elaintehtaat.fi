@@ -166,8 +166,7 @@ final class AlbumMetaHooks {
       $collection = $this->translated($collection, $cache);
       $items = [[
         'text' => (string) $collection->label(),
-        // A NULL language keeps toUrl() from linking a Finnish-only
-        // collection to the Finnish site: the link takes the page's language.
+        // Link in the page's language, not the collection's.
         'url' => $collection->toUrl('canonical', ['language' => NULL])->toString(),
       ],
       ];

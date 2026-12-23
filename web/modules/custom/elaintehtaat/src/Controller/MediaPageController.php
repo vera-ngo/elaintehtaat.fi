@@ -189,8 +189,7 @@ final class MediaPageController implements ContainerInjectionInterface {
       $download_url = $media->getOriginalUrl() ?? '';
     }
 
-    // A NULL language keeps toUrl() from linking a Finnish-only album to the
-    // Finnish site: the link takes the page's language.
+    // Link in the page's language, not the album's.
     $album_url = $album->toUrl('canonical', ['language' => NULL])->toString();
     $build = [
       '#type' => 'component',

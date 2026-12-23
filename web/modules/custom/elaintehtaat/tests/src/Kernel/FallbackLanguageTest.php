@@ -44,8 +44,7 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
     parent::setUp();
     $this->installConfig(['language']);
     ConfigurableLanguage::createFromLangcode('fi')->save();
-    // The language module adds its path processor, which puts the language
-    // prefix on links, only to a container built for a multilingual site.
+    // Registers the language path processor, so links get a prefix.
     $this->container->get('kernel')->rebuildContainer();
 
     $translation_manager = $this->container->get('content_translation.manager');
@@ -180,9 +179,6 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
 
   /**
    * Links to a Finnish-only entity stay on the page's language.
-   *
-   * Core links an entity in its own language, so the album card on the
-   * English albums page linked to the Finnish site.
    */
   public function testLinksStayInPageLanguage(): void {
     $collection = $this->createCollection(['langcode' => 'fi']);
@@ -195,15 +191,11 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
     ]);
     $album_path = '/node/' . $album->id();
     $collection_path = '/node/' . $collection->id();
-    // The Finnish site has a prefix in the test, so a link that left the page
-    // language would start with it.
+    // Core's own link goes to the Finnish site.
     $this->assertSame('/fi' . $album_path, $album->toUrl()->toString());
 
     $build = $this->buildEntity($album, 'teaser');
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
-    // The title link the album card is stretched over. Core's "Read more"
-    // link still points to the Finnish site, but the site's teaser templates
-    // do not print it.
     $this->assertStringContainsString('<a href="' . $album_path . '" rel="bookmark">', $html);
 
     $build = $this->buildEntity($album, AlbumMetaHooks::VIEW_MODE);
@@ -219,7 +211,7 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
   }
 
   /**
-   * A translated entity links to its translation, as core links it.
+   * A translated entity links to its translation.
    */
   public function testTranslatedEntityLinksToTranslation(): void {
     $album = $this->createAlbum(['title' => 'Kettutarha', 'langcode' => 'fi']);

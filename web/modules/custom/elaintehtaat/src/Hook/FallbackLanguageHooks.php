@@ -22,8 +22,7 @@ use Drupal\elaintehtaat\Language\FallbackLanguage;
  * original language, mostly Finnish. Its translatable text fields then get a
  * lang attribute, and so does the page title when the entity is the page's
  * own. UI strings the templates print around the fields stay in the page's
- * language, so the attribute is not put on the whole entity. Links to the
- * entity stay on the page's language.
+ * language, so the attribute is not put on the whole entity.
  *
  * @see \Drupal\elaintehtaat\Language\FallbackLanguage
  */
@@ -90,13 +89,8 @@ final readonly class FallbackLanguageHooks {
   /**
    * Implements hook_preprocess_HOOK() for node.
    *
-   * Core links the node in its own language, which on the Swedish albums page
-   * would send a visitor who opens a Finnish-only album to the Finnish site.
-   * toUrl() fills in the entity's language only when the option is missing,
-   * so with the option set to NULL the link stays on the page's language. A
-   * Finnish-only album has no Swedish alias, so the link is its system path,
-   * the same URL the language switcher gives it. entityView() has made the
-   * build vary by the page's content language.
+   * Links the node in the page's language rather than its own, so opening a
+   * Finnish-only album on the Swedish site stays on the Swedish site.
    */
   #[Hook('preprocess_node')]
   public function preprocessNode(array &$variables): void {
