@@ -10,6 +10,7 @@ use Drupal\Core\Routing\RouteMatch;
 use Drupal\elaintehtaat\Controller\MediaPageController;
 use Drupal\elaintehtaat\Entity\Album;
 use Drupal\elaintehtaat\Entity\Image;
+use Drupal\elaintehtaat\Hook\AlbumMetaHooks;
 use Drupal\elaintehtaat\Hook\FallbackLanguageHooks;
 use Drupal\elaintehtaat\Hook\MediaTileHooks;
 use Drupal\elaintehtaat\Language\FallbackLanguage;
@@ -43,6 +44,9 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
     parent::setUp();
     $this->installConfig(['language']);
     ConfigurableLanguage::createFromLangcode('fi')->save();
+    // The language module adds its path processor, which puts the language
+    // prefix on links, only to a container built for a multilingual site.
+    $this->container->get('kernel')->rebuildContainer();
 
     $translation_manager = $this->container->get('content_translation.manager');
     $translation_manager->setEnabled('node', Album::BUNDLE, TRUE);
@@ -172,6 +176,60 @@ class FallbackLanguageTest extends ContentModelKernelTestBase {
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('<span class="media-page__album-title" lang="fi">Kettutarha</span>', $html);
     $this->assertStringContainsString('<span class="media-page__album-collection faint">Fur farming</span>', $html);
+  }
+
+  /**
+   * Links to a Finnish-only entity stay on the page's language.
+   *
+   * Core links an entity in its own language, so the album card on the
+   * English albums page linked to the Finnish site.
+   */
+  public function testLinksStayInPageLanguage(): void {
+    $collection = $this->createCollection(['langcode' => 'fi']);
+    $media = $this->createImageMedia('Kuva', ['langcode' => 'fi']);
+    $album = $this->createAlbum([
+      'title' => 'Kettutarha',
+      'langcode' => 'fi',
+      'field_collection' => $collection,
+      'field_album_media' => [$media],
+    ]);
+    $album_path = '/node/' . $album->id();
+    $collection_path = '/node/' . $collection->id();
+    // The Finnish site has a prefix in the test, so a link that left the page
+    // language would start with it.
+    $this->assertSame('/fi' . $album_path, $album->toUrl()->toString());
+
+    $build = $this->buildEntity($album, 'teaser');
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    // The title link the album card is stretched over. Core's "Read more"
+    // link still points to the Finnish site, but the site's teaser templates
+    // do not print it.
+    $this->assertStringContainsString('<a href="' . $album_path . '" rel="bookmark">', $html);
+
+    $build = $this->buildEntity($album, AlbumMetaHooks::VIEW_MODE);
+    $rows = $build[AlbumMetaHooks::EXTRA_FIELD]['#props']['rows'];
+    $collection_row = array_find($rows, static fn (array $row): bool => $row['label'] === 'Collection');
+    $this->assertSame($collection_path, $collection_row['items'][0]['url']);
+    $this->assertContains(FallbackLanguage::CACHE_CONTEXT, $build['#cache']['contexts']);
+
+    $controller = $this->container->get('class_resolver')->getInstanceFromDefinition(MediaPageController::class);
+    $props = $controller->build($album, $media)['#props'];
+    $this->assertSame($album_path, $props['album_url']);
+    $this->assertSame($album_path, $props['close_url']);
+  }
+
+  /**
+   * A translated entity links to its translation, as core links it.
+   */
+  public function testTranslatedEntityLinksToTranslation(): void {
+    $album = $this->createAlbum(['title' => 'Kettutarha', 'langcode' => 'fi']);
+    $album->addTranslation('en', ['title' => 'Fox farm'])->save();
+
+    $build = $this->buildEntity($album, 'teaser');
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+
+    $this->assertStringContainsString('<a href="/node/' . $album->id() . '" rel="bookmark">', $html);
+    $this->assertStringContainsString('Fox farm', $html);
   }
 
   /**

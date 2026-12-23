@@ -13,6 +13,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\elaintehtaat\Entity\Album;
+use Drupal\elaintehtaat\Language\FallbackLanguage;
 use Drupal\node\NodeInterface;
 
 /**
@@ -73,6 +74,7 @@ final class AlbumMetaHooks {
   public function __construct(
     private readonly DateFormatterInterface $dateFormatter,
     private readonly EntityRepositoryInterface $entityRepository,
+    private readonly FallbackLanguage $fallbackLanguage,
   ) {}
 
   /**
@@ -166,9 +168,10 @@ final class AlbumMetaHooks {
       $collection = $this->translated($collection, $cache);
       $items = [[
         'text' => (string) $collection->label(),
-        'url' => $collection->toUrl()->toString(),
+        'url' => $this->fallbackLanguage->url($collection)->toString(),
       ],
       ];
+      $cache->addCacheContexts([FallbackLanguage::CACHE_CONTEXT]);
       // The album dates the collection the way the album card does.
       $year = $album->getYear();
       if ($year !== NULL) {
