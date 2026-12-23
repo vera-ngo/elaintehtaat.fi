@@ -189,9 +189,9 @@ final class MediaPageController implements ContainerInjectionInterface {
       $download_url = $media->getOriginalUrl() ?? '';
     }
 
-    // Without a language the link stays on the page's language: core would
-    // link a Finnish-only album to the Finnish site.
-    $album_url = Url::fromRoute('entity.node.canonical', ['node' => $album->id()])->toString();
+    // A NULL language keeps toUrl() from linking a Finnish-only album to the
+    // Finnish site: the link takes the page's language.
+    $album_url = $album->toUrl('canonical', ['language' => NULL])->toString();
     $build = [
       '#type' => 'component',
       '#component' => 'elaintehtaat:media-page',

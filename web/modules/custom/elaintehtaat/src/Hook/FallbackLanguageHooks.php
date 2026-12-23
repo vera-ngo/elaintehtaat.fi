@@ -13,7 +13,6 @@ use Drupal\Core\Entity\TranslatableInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Url;
 use Drupal\elaintehtaat\Language\FallbackLanguage;
 
 /**
@@ -93,16 +92,17 @@ final readonly class FallbackLanguageHooks {
    *
    * Core links the node in its own language, which on the Swedish albums page
    * would send a visitor who opens a Finnish-only album to the Finnish site.
-   * Without a language the link stays on the page's language. A Finnish-only
-   * album has no Swedish alias, so the link is its system path, the same URL
-   * the language switcher gives it. entityView() has made the build vary by
-   * the page's content language.
+   * toUrl() fills in the entity's language only when the option is missing,
+   * so with the option set to NULL the link stays on the page's language. A
+   * Finnish-only album has no Swedish alias, so the link is its system path,
+   * the same URL the language switcher gives it. entityView() has made the
+   * build vary by the page's content language.
    */
   #[Hook('preprocess_node')]
   public function preprocessNode(array &$variables): void {
     $node = $variables['node'];
     if (!$node->isNew() && $this->fallbackLanguage->fallbackLangcode($node) !== NULL) {
-      $variables['url'] = Url::fromRoute('entity.node.canonical', ['node' => $node->id()])->toString();
+      $variables['url'] = $node->toUrl('canonical', ['language' => NULL])->toString();
     }
   }
 

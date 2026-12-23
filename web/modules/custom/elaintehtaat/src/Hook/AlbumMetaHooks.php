@@ -166,9 +166,9 @@ final class AlbumMetaHooks {
       $collection = $this->translated($collection, $cache);
       $items = [[
         'text' => (string) $collection->label(),
-        // Without a language the link stays on the page's language: core
-        // would link a Finnish-only collection to the Finnish site.
-        'url' => Url::fromRoute('entity.node.canonical', ['node' => $collection->id()])->toString(),
+        // A NULL language keeps toUrl() from linking a Finnish-only
+        // collection to the Finnish site: the link takes the page's language.
+        'url' => $collection->toUrl('canonical', ['language' => NULL])->toString(),
       ],
       ];
       // The album dates the collection the way the album card does.
