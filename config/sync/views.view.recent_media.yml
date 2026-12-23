@@ -305,6 +305,7 @@ display:
     display_plugin: block
     position: 1
     display_options:
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       block_description: 'Recent media'
     cache_metadata:

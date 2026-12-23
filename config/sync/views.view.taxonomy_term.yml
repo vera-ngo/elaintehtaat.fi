@@ -284,6 +284,7 @@ display:
       query:
         type: views_query
         options: {  }
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       path: taxonomy/term/%/feed
       displays:
@@ -306,6 +307,7 @@ display:
       query:
         type: views_query
         options: {  }
+      rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
       path: taxonomy/term/%
     cache_metadata:
