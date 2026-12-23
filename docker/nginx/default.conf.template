@@ -5,8 +5,10 @@ server {
     index index.php;
 
     # Re-resolve the php upstream so container restarts don't leave nginx
-    # pointing at a stale IP (Docker's embedded DNS).
-    resolver 127.0.0.11 valid=10s ipv6=off;
+    # pointing at a stale IP. The image's entrypoint fills in the container's
+    # own nameserver (NGINX_ENTRYPOINT_LOCAL_RESOLVERS), which is 127.0.0.11
+    # under Docker and the network gateway under Podman.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
     set $php_upstream app:9000;
 
     client_max_body_size 64m;
