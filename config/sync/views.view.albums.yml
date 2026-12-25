@@ -4,16 +4,16 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.node.teaser
-    - field.storage.node.field_date
     - node.type.album
+    - system.menu.main
   module:
     - datetime
     - node
     - user
 id: albums
-label: Albums
+label: Albumit
 module: views
-description: 'Recent albums view'
+description: 'Uusimmat albumit'
 tag: Frontpage
 base_table: node_field_data
 base_field: nid
@@ -24,7 +24,7 @@ display:
     display_plugin: default
     position: 0
     display_options:
-      title: 'Latest albums'
+      title: 'Uusimmat albumit'
       fields:
         title:
           id: title
@@ -284,7 +284,6 @@ display:
     cache_metadata:
       max-age: -1
       contexts:
-        - 'languages:language_content'
         - 'languages:language_interface'
         - 'user.node_grants:view'
         - user.permissions
@@ -297,7 +296,7 @@ display:
     display_options:
       rendering_language: '***LANGUAGE_language_interface***'
       display_extenders: {  }
-      block_description: Albums
+      block_description: Albumit
     cache_metadata:
       max-age: -1
       contexts:
@@ -348,7 +347,7 @@ display:
     display_plugin: page
     position: 3
     display_options:
-      title: 'All albums'
+      title: 'Kaikki albumit'
       pager:
         type: full
         options:
@@ -358,10 +357,10 @@ display:
           total_pages: null
           id: 0
           tags:
-            next: 'Next ›'
-            previous: '‹ Previous'
-            first: '« First'
-            last: 'Last »'
+            next: 'Seuraava ›'
+            previous: '‹ Edellinen'
+            first: '« Ensimmäinen'
+            last: 'Viimeinen »'
           expose:
             items_per_page: false
             items_per_page_label: 'Items per page'
@@ -426,7 +425,7 @@ display:
       path: albumit
       menu:
         type: normal
-        title: Albums
+        title: Albumit
         description: ''
         weight: 0
         expanded: false
